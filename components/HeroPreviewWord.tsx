@@ -1,0 +1,82 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+
+export interface HeroPreviewImage {
+  src: string;
+  alt: string;
+}
+
+/**
+ * Rest pose for each card once fanned out, keyed by how many cards the
+ * word has. Last entry renders on top (the "front" card). Offsets are in
+ * em so the fan scales with the headline's fluid text-h1 size. Adapted
+ * from onepagelove.com's hero (on request), but anchored at the word's
+ * cap height instead of its underline — at text-h1 size, cards that sit on
+ * the underline cover the word itself.
+ */
+const FAN_POSES: Record<number, { x: string; y: string; r: string }[]> = {
+  1: [{ x: "-50%", y: "0em", r: "-3deg" }],
+  2: [
+    { x: "calc(-50% - 0.3em)", y: "-0.1em", r: "-9deg" },
+    { x: "calc(-50% + 0.3em)", y: "0em", r: "7deg" },
+  ],
+  3: [
+    { x: "calc(-50% - 0.3em)", y: "-0.2em", r: "-9deg" },
+    { x: "calc(-50% + 0.3em)", y: "-0.22em", r: "8deg" },
+    { x: "-50%", y: "0em", r: "-2deg" },
+  ],
+};
+
+/**
+ * Underlined headline word that fans out a small stack of preview images
+ * on hover. Pure CSS (group-hover), so it stays a server component; the
+ * cards are decorative (aria-hidden) and hover-only — Tailwind's hover
+ * variants already skip touch-only devices.
+ *
+ * Stacking: the word's text sits in its own z-[2] layer with a soft
+ * bg-colored halo (::before) behind it, so cards that rise past the
+ * underline read as coming out from *behind* the word. The card layer is
+ * a zero-size anchor near the top of the letters, clipped along its bottom
+ * edge so cards only ever show above that line.
+ */
+export default function HeroPreviewWord({
+  children,
+  images,
+  className,
+}: {
+  children: string;
+  images: HeroPreviewImage[];
+  className?: string;
+}) {
+  const poses = FAN_POSES[images.length] ?? FAN_POSES[3];
+
+  return (
+    <span className={cn("group relative inline-block whitespace-nowrap", className)}>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[0.72em] left-1/2 z-[1] h-0 w-0 [clip-path:inset(-20em_-20em_0_-20em)]"
+      >
+        {images.slice(0, 3).map((image, i) => (
+          <span
+            key={image.src}
+            className="absolute bottom-0 left-0 h-[1.3em] w-[1.9em] origin-bottom overflow-hidden rounded-lg border-2 border-white bg-white opacity-0 shadow-hover transition-[translate,rotate,scale,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [scale:0.86] [translate:-50%_60%] group-hover:opacity-100 group-hover:[rotate:var(--r)] group-hover:[scale:1] group-hover:[transition-delay:var(--d)] group-hover:[translate:var(--x)_var(--y)] motion-reduce:transition-none"
+            style={
+              {
+                "--x": poses[i].x,
+                "--y": poses[i].y,
+                "--r": poses[i].r,
+                "--d": `${(images.length - i - 1) * 65}ms`,
+              } as CSSProperties
+            }
+          >
+            <Image src={image.src} alt="" fill sizes="240px" className="object-cover object-top" />
+          </span>
+        ))}
+      </span>
+      <span className="relative z-[2] underline decoration-[0.07em] underline-offset-[0.12em] before:absolute before:inset-[0_-0.18em] before:-z-10 before:bg-gradient-to-b before:from-transparent before:via-bg before:to-transparent before:opacity-0 before:transition-opacity group-hover:before:opacity-100">
+        {children}
+      </span>
+    </span>
+  );
+}

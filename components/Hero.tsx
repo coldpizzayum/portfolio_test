@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { Palette, Hammer, Megaphone } from "lucide-react";
 import Button from "./Button";
 import GlassCard from "./GlassCard";
 import HeroVideoCard from "./HeroVideoCard";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
+import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 
 interface FanCard {
   key: string;
@@ -94,36 +95,33 @@ function SketchNote({ text, className }: { text: string; className: string }) {
   );
 }
 
-// Hand-drawn marker-style underline under a single subhead word (on
-// request, referenced from a screenshot). No purple token exists in the
-// design system for this (the reference's own color), so this reuses the
-// card-sand/jade/salmon trio already sitting unused behind
-// HERO_TAGS_VISIBLE=false instead of inventing a new one. viewBox +
-// preserveAspectRatio="none" lets one path stretch to match each word's
-// own rendered width instead of needing a separate path per word.
-//
-// First pass (multi-wave S-curve, no vector-effect) read as "weak" — two
-// compounding causes, not one: (1) several small bumps read as a shaky
-// hand, not a confident mark, and (2) `preserveAspectRatio="none"`
-// stretches x and y independently per word width, and a plain stroke's
-// width scales with that same transform — so on a wide word like "market"
-// the line got stretched thin along its length, actually thinner than a
-// short word's line, not a fixed weight. Fixed by cutting the path down to
-// one continuous sweep (a single dip, not a wave train) and adding
-// `vectorEffect="non-scaling-stroke"`, which locks strokeWidth to real
-// screen pixels regardless of that per-word stretch.
-function UnderlineWord({ children, colorClassName }: { children: string; colorClassName: string }) {
+// Sticker-style label pinned to the hero photo's frame (on request,
+// referenced from a mockup: "Based in Berlin" + döner, "From Taiwan" +
+// bubble tea). White pill with a card-sand outline/text, the emoji
+// overlapping one end. Placement/rotation come in via className so each
+// sticker can sit on a different corner of the frame.
+function HeroSticker({
+  label,
+  emoji,
+  emojiSide,
+  className,
+}: {
+  label: string;
+  emoji: string;
+  emojiSide: "start" | "end";
+  className: string;
+}) {
   return (
-    <span className="relative inline-block whitespace-nowrap">
-      {children}
-      <svg
-        viewBox="0 0 100 16"
-        preserveAspectRatio="none"
+    <span className={`pointer-events-none absolute z-10 ${className}`}>
+      <span className="relative block whitespace-nowrap rounded-full border-2 border-card-sand bg-white px-4 py-1 text-body font-semibold text-card-sand shadow-float">
+        {label}
+      </span>
+      <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 -bottom-2 h-[0.4em] w-full ${colorClassName}`}
+        className={`absolute text-4xl leading-none ${emojiSide === "start" ? "-top-9 left-0" : "-right-6 -bottom-2"}`}
       >
-        <path d="M2 12 Q 50 3, 98 9" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      </svg>
+        {emoji}
+      </span>
     </span>
   );
 }
@@ -204,65 +202,70 @@ const FAN_CARDS: FanCard[] = [
 // instead), filtered rather than duplicated so copy stays single-sourced.
 const FLAT_CARDS = FAN_CARDS.filter((card) => !card.isPhoto);
 
-// Skill/domain tags under the subhead (on request) — plain decorative
-// labels, not case-study filter tags, so this is its own list rather than
-// deriving from data/caseStudies.ts's tag set.
-const HERO_SKILL_TAGS = ["B2B", "FinTech", "Blockchain", "eCom"];
+// Images that fan out above each underlined headline word on hover (see
+// HeroPreviewWord). Last entry is the front card.
+const HEADLINE_PREVIEWS: Record<"design" | "code" | "marketing", HeroPreviewImage[]> = {
+  design: [{ src: "/images/CoolWallet.png", alt: "CoolWallet Pro rebrand" }],
+  code: [
+    { src: "/images/Web3/Web3 Console.png", alt: "Web3 wallet DeFi dashboard" },
+    { src: "/images/Influencer Marketing/Influencer Matcher.png", alt: "Influencer marketing management tool" },
+  ],
+  marketing: [
+    { src: "/images/CaseStudy-eCom/Marketing material/MKT Campaign material.png", alt: "Marketing campaign material" },
+    { src: "/images/CaseStudy-eCom/Marketing material/international market.png", alt: "Marketing material for international markets" },
+    { src: "/images/CaseStudy-eCom/Marketing material/zh-en.png", alt: "Marketing material localized in Chinese and English" },
+  ],
+};
+
+// Domains named in the intro paragraph (on request, replacing the old
+// bordered skill-tag pills) — underlined inline words, not links.
+const HERO_DOMAINS = ["B2B", "FinTech", "MarTech", "eCom"];
 
 export default function Hero() {
   return (
     <section id="hero" className="px-shell pt-hero-top pb-section md:px-shell-lg md:pt-hero-top-lg md:pb-section-lg">
-      <GlassCard padding="no-bottom">
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-20 bg-gradient-to-b from-transparent to-bg" />
-
+      <GlassCard>
         <div className="relative z-[1] flex flex-col items-start gap-0">
-          {/* Avatar + headline row — photo is HeroVideoCard's square shape
-              (on request, a redesign of the circular avatar spot: bigger,
-              square with large rounded corners) — still the fan deck's
-              self-intro video underneath (hover-pause/click-lightbox), not
-              a plain static image, just reshaped. Stacked on mobile, side
-              by side from md+; left-aligned at every size, no centering. */}
-          <div className="flex w-full flex-col items-start gap-6 md:flex-row-reverse md:gap-8">
-            <HeroVideoCard bg="bg-card-photo" rotation={0} shape="square" />
+          {/* Headline + framed photo row (on request, from a mockup).
+              Photo is still the self-intro video (hover-pause/click-
+              lightbox), now in HeroVideoCard's tilted white "polaroid"
+              frame with two stickers on its corners. Stacked on mobile
+              (photo first), side by side from md+. */}
+          <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-16">
+            <div className="relative mt-9 ml-2 shrink-0 md:mt-0 md:mr-6 md:ml-0">
+              <HeroVideoCard bg="bg-card-photo" rotation={0} shape="polaroid" />
+              <HeroSticker label="Based in Berlin" emoji="🥙" emojiSide="start" className="-top-4 -right-10 rotate-[18deg]" />
+              <HeroSticker label="From Taiwan" emoji="🧋" emojiSide="end" className="-bottom-5 right-2 -rotate-[4deg]" />
+            </div>
 
-            <div className="max-w-full pb-12 md:pb-0">
+            <div className="max-w-full md:flex-1">
               {/* relative wrapper around the h1 itself (not a separate empty
                   sibling) — its size comes entirely from the h1's own
                   normal-flow content, so the absolutely-positioned tags
                   below resolve their top/left/right against the headline's
                   real rendered box, not a collapsed zero-size container. */}
               <div className="relative mb-7">
-                <h1 className="text-h1 tracking-[-0.05em] text-fg">
-                  Hi, I&apos;m Yiting.
-                  <br />
-                  A Product Designer.
+                <h1 className="text-h1 tracking-[-0.03em] text-fg">
+                  Hi, I&apos;m Yiting. I{" "}
+                  <HeroPreviewWord images={HEADLINE_PREVIEWS.design}>design</HeroPreviewWord>,{" "}
+                  <HeroPreviewWord images={HEADLINE_PREVIEWS.code}>code</HeroPreviewWord>, and do{" "}
+                  <HeroPreviewWord images={HEADLINE_PREVIEWS.marketing} className="text-fg-secondary">
+                    marketing.
+                  </HeroPreviewWord>
                 </h1>
                 {HERO_TAGS_VISIBLE && HERO_TAGS.map((tag) => <HeroTagCard key={tag.label} {...tag} />)}
               </div>
 
-              <p className="mb-8 font-source-sans-pro text-[clamp(18px,13.86px+1.10vw,28px)] leading-[1.2] font-normal text-fg">
-                5+ years in startups, from pre-seed to Series B. I{" "}
-                <UnderlineWord colorClassName="text-card-sand">design</UnderlineWord>,{" "}
-                <UnderlineWord colorClassName="text-card-jade">build</UnderlineWord>, and bring products to{" "}
-                <UnderlineWord colorClassName="text-card-salmon">market</UnderlineWord>.
-              </p>
-
-              {/* Skill/domain tags (on request) — plain decorative labels,
-                  not links: same bordered-pill shape as TagChip but a size
-                  up (text-body-sm, more padding) to match this mockup, not
-                  a new TagChip variant since nothing else on the site needs
-                  this exact size yet. */}
-              <div className="mb-8 flex flex-wrap gap-3">
-                {HERO_SKILL_TAGS.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-border px-4 py-2 text-body-sm font-medium text-fg"
-                  >
-                    {tag}
-                  </span>
+              <p className="text-body text-fg">
+                5+ years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
+                {HERO_DOMAINS.map((domain, i) => (
+                  <Fragment key={domain}>
+                    <span className="underline underline-offset-2">{domain}</span>
+                    {i < HERO_DOMAINS.length - 2 ? ", " : i === HERO_DOMAINS.length - 2 ? ", and " : ""}
+                  </Fragment>
                 ))}
-              </div>
-
+                . Now building <strong className="font-bold underline underline-offset-2">Dicas Inventory.</strong>
+              </p>
             </div>
           </div>
 
