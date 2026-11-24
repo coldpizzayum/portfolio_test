@@ -48,7 +48,9 @@ function CloseIcon() {
  * `hover-tilt` (same family as the "Based in Berlin" badge) instead of
  * `fan-card-rotate`, which needs a `.fan-card-item`/`.fan-card-deck`
  * ancestor for its push-apart choreography that doesn't exist outside the
- * deck. `rotation` is ignored in both shapes.
+ * deck. `rotation` is ignored in both shapes. `shape="polaroid"` (on
+ * request, from a hero mockup) is the square video inside a tilted white
+ * frame; `bg` is ignored there since the frame itself is the surface.
  */
 export default function HeroVideoCard({
   bg,
@@ -57,7 +59,7 @@ export default function HeroVideoCard({
 }: {
   bg: string;
   rotation: number;
-  shape?: "card" | "avatar" | "square";
+  shape?: "card" | "avatar" | "square" | "polaroid";
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovering, setIsHovering] = useState(false);
@@ -98,9 +100,11 @@ export default function HeroVideoCard({
             ? `hover-tilt relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-full shadow-float md:h-[150px] md:w-[150px] ${bg}`
             : shape === "square"
               ? `hover-tilt relative h-[220px] w-[220px] shrink-0 overflow-hidden rounded-[32px] shadow-float md:h-[260px] md:w-[260px] ${bg}`
-              : `fan-card-rotate relative h-[286px] w-[256px] overflow-hidden rounded-[20px] shadow-[0_4px_16px_rgba(16,24,40,0.08),0_0_0_1px_rgba(0,0,0,0.04)] hover:shadow-hover xl:h-[360px] xl:w-[320px] xl:rounded-[24px] ${bg}`
+              : shape === "polaroid"
+                ? `hover-tilt relative h-[236px] w-[236px] shrink-0 rotate-[4deg] rounded-[28px] bg-white p-3 shadow-float md:h-[300px] md:w-[300px]`
+                : `fan-card-rotate relative h-[286px] w-[256px] overflow-hidden rounded-[20px] shadow-[0_4px_16px_rgba(16,24,40,0.08),0_0_0_1px_rgba(0,0,0,0.04)] hover:shadow-hover xl:h-[360px] xl:w-[320px] xl:rounded-[24px] ${bg}`
         }
-        style={shape === "avatar" || shape === "square" ? undefined : ({ "--rotate": `${rotation}deg` } as CSSProperties)}
+        style={shape !== "card" ? undefined : ({ "--rotate": `${rotation}deg` } as CSSProperties)}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
@@ -115,7 +119,7 @@ export default function HeroVideoCard({
           preload="metadata"
           aria-label="Yiting Huang — self intro"
           className={`h-full w-full object-cover transition-[filter] duration-300 ${
-            shape === "avatar" ? "rounded-full" : shape === "square" ? "rounded-[32px]" : "rounded-[20px] xl:rounded-[24px]"
+            shape === "avatar" ? "rounded-full" : shape === "square" ? "rounded-[32px]" : shape === "polaroid" ? "rounded-[18px]" : "rounded-[20px] xl:rounded-[24px]"
           } ${showOverlay ? "blur-[4px]" : "blur-none"}`}
         />
 
