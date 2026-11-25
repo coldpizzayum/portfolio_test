@@ -22,7 +22,7 @@ export default function HeroDomainWord({ children, titles }: { children: string;
   return (
     <>
       <span
-        className="underline underline-offset-2 transition-colors hover:text-cta-text"
+        className="cursor-pointer underline underline-offset-2 transition-colors hover:text-cta-text"
         onPointerEnter={track}
         onPointerMove={track}
         onPointerLeave={() => setPos(null)}
