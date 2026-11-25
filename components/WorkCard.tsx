@@ -1,5 +1,8 @@
+"use client";
+
+import { useRef } from "react";
 import Image from "next/image";
-import type { WorkItem } from "@/data/caseStudies";
+import { caseStudies, type WorkItem } from "@/data/caseStudies";
 import Button from "./Button";
 import TagChip from "./TagChip";
 import { renderInline } from "./renderInline";
@@ -16,8 +19,32 @@ interface WorkCardProps {
 export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps) {
   const href = item.caseStudySlug ? `/case-study/${item.caseStudySlug}` : undefined;
 
+  // Same video as the case study's own Overview card (on request) — looked
+  // up by caseStudySlug rather than duplicated onto WorkItem, so there's
+  // one source of truth for it. Only some case studies have one; cards
+  // without a match just show the static image, no hover behavior added.
+  const overviewVideo = caseStudies.find((cs) => cs.slug === item.caseStudySlug)?.overviewVideo;
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleMouseEnter = () => {
+    void videoRef.current?.play();
+  };
+  // Pauses AND rewinds (not just pauses) — next hover should start the
+  // preview from the beginning, like landing on the case study's own
+  // Overview card fresh, not resuming mid-clip from last time.
+  const handleMouseLeave = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.pause();
+    video.currentTime = 0;
+  };
+
   const imagePanel = (
-    <div className={`relative h-full min-h-[260px] overflow-hidden rounded-2xl md:rounded-[20px] ${accentBg}`}>
+    <div
+      onMouseEnter={overviewVideo ? handleMouseEnter : undefined}
+      onMouseLeave={overviewVideo ? handleMouseLeave : undefined}
+      className={`group relative h-full min-h-[260px] overflow-hidden rounded-2xl md:rounded-[20px] ${accentBg}`}
+    >
       <Image
         src={item.image}
         alt={item.title.replace(/\*\*/g, "")}
@@ -25,6 +52,18 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
         sizes="(min-width: 768px) 45vw, 100vw"
         className="object-cover"
       />
+      {overviewVideo && (
+        <video
+          ref={videoRef}
+          src={overviewVideo.src}
+          aria-label={overviewVideo.alt}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+      )}
     </div>
   );
 
@@ -77,7 +116,7 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
   // Plain grid, not a <Link> — the card itself isn't clickable. Only the
   // "Read case study" button (above) is an actual link; hovering/clicking
   // anywhere else on the card (image, title, description, tags) does
-  // nothing on purpose.
+  // nothing on purpose except the image panel's own video preview above.
   const cardClassName = "grid grid-cols-1 items-stretch gap-2 text-left md:grid-cols-2 md:gap-8";
 
   const panels = reversed ? (

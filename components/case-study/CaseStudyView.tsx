@@ -5,6 +5,7 @@ import { Reveal, RevealGroup, RevealItem } from "../Reveal";
 import CaseStudySideNav from "./CaseStudySideNav";
 import CaseStudyBlock from "./CaseStudyBlock";
 import AmbientVideoCard from "./AmbientVideoCard";
+import LiveDemoHero from "./LiveDemoHero";
 import MoreCaseStudies from "./MoreCaseStudies";
 import TagChip from "../TagChip";
 import { renderInline } from "../renderInline";
@@ -57,16 +58,20 @@ export default function CaseStudyView({ caseStudy }: { caseStudy: CaseStudy }) {
                 </div>
               </div>
 
-              <div className="hover-tilt relative aspect-video w-full overflow-hidden rounded-2xl bg-bg-alt md:w-2/5">
-                <Image
-                  src={caseStudy.heroImage}
-                  alt={`${caseStudy.title} — hero screenshot`}
-                  fill
-                  priority
-                  sizes="(min-width: 768px) 620px, 100vw"
-                  className="object-cover"
-                />
-              </div>
+              {caseStudy.liveDemo ? (
+                <LiveDemoHero heroImage={caseStudy.heroImage} title={caseStudy.title} demo={caseStudy.liveDemo} />
+              ) : (
+                <div className="hover-tilt relative aspect-video w-full overflow-hidden rounded-2xl bg-bg-alt md:w-2/5">
+                  <Image
+                    src={caseStudy.heroImage}
+                    alt={`${caseStudy.title} — hero screenshot`}
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 620px, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+              )}
             </div>
 
             {caseStudy.meta && (
