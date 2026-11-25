@@ -234,28 +234,31 @@ const PHOTO_POPS: { src: string; x: string; y: string; r: string }[] = [
 ];
 
 // Domains named in the intro paragraph (on request, replacing the old
-// bordered skill-tag pills) — underlined inline words, not links. Hovering
-// one shows the matching case study titles next to the cursor (see
-// HeroDomainWord). Mapped by workItems slug rather than derived from
-// workItems.tags, since "MarTech" isn't a tag and the paragraph's short
-// labels don't match the tag names ("eCom" vs "eCommerce").
-const HERO_DOMAINS: { label: string; slugs: string[]; image: string }[] = [
-  {
-    label: "B2B",
-    slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"],
-    image: "/images/Web3/Web3 Console.png",
-  },
-  { label: "FinTech", slugs: ["coolwallet-pro-rebrand"], image: "/images/CoolWallet.png" },
+// bordered skill-tag pills). Each links straight to one case study (on
+// request) and, on hover, shows that case study's title next to the
+// cursor plus a preview image (see HeroDomainWord). Mapped by workItems
+// slug rather than derived from workItems.tags, since "MarTech" isn't a
+// tag and the paragraph's short labels don't match the tag names
+// ("eCom" vs "eCommerce").
+const HERO_DOMAINS: { label: string; slug: string; image: string }[] = [
+  { label: "B2B", slug: "web3-wallet-defi-dashboard", image: "/images/Web3/Web3 Console.png" },
+  { label: "FinTech", slug: "coolwallet-pro-rebrand", image: "/images/CoolWallet.png" },
   {
     label: "MarTech",
-    slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"],
+    slug: "influencer-marketing-management-tool",
     image: "/images/Influencer Marketing/Influencer Matcher.png",
   },
-  { label: "eCom", slugs: ["coolwallet-pro-rebrand"], image: "/images/CaseStudy-eCom/buy with.png" },
+  { label: "eCom", slug: "coolwallet-pro-rebrand", image: "/images/CaseStudy-eCom/buy with.png" },
 ];
 
-const titlesFor = (slugs: string[]) =>
-  slugs.map((slug) => workItems.find((item) => item.slug === slug)?.title).filter((t): t is string => Boolean(t));
+const domainLinks = HERO_DOMAINS.map((domain) => {
+  const item = workItems.find((w) => w.slug === domain.slug);
+  return {
+    ...domain,
+    title: item?.title,
+    href: item?.caseStudySlug ? `/case-study/${item.caseStudySlug}` : "/case-study",
+  };
+});
 
 export default function Hero() {
   return (
@@ -310,10 +313,16 @@ export default function Hero() {
 
               <p className="text-body text-fg">
                 5+ years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
-                {HERO_DOMAINS.map((domain, i) => (
+                {domainLinks.map((domain, i) => (
                   <Fragment key={domain.label}>
-                    <HeroDomainWord titles={titlesFor(domain.slugs)} images={[{ src: domain.image, alt: "" }]}>{domain.label}</HeroDomainWord>
-                    {i < HERO_DOMAINS.length - 2 ? ", " : i === HERO_DOMAINS.length - 2 ? ", and " : ""}
+                    <HeroDomainWord
+                      href={domain.href}
+                      titles={domain.title ? [domain.title] : []}
+                      images={[{ src: domain.image, alt: "" }]}
+                    >
+                      {domain.label}
+                    </HeroDomainWord>
+                    {i < domainLinks.length - 2 ? ", " : i === domainLinks.length - 2 ? ", and " : ""}
                   </Fragment>
                 ))}
                 . Now building <strong className="font-bold underline underline-offset-2">Dicas Inventory.</strong>
