@@ -239,11 +239,19 @@ const PHOTO_POPS: { src: string; x: string; y: string; r: string }[] = [
 // HeroDomainWord). Mapped by workItems slug rather than derived from
 // workItems.tags, since "MarTech" isn't a tag and the paragraph's short
 // labels don't match the tag names ("eCom" vs "eCommerce").
-const HERO_DOMAINS: { label: string; slugs: string[] }[] = [
-  { label: "B2B", slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"] },
-  { label: "FinTech", slugs: ["coolwallet-pro-rebrand"] },
-  { label: "MarTech", slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"] },
-  { label: "eCom", slugs: ["coolwallet-pro-rebrand"] },
+const HERO_DOMAINS: { label: string; slugs: string[]; image: string }[] = [
+  {
+    label: "B2B",
+    slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"],
+    image: "/images/Web3/Web3 Console.png",
+  },
+  { label: "FinTech", slugs: ["coolwallet-pro-rebrand"], image: "/images/CoolWallet.png" },
+  {
+    label: "MarTech",
+    slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"],
+    image: "/images/Influencer Marketing/Influencer Matcher.png",
+  },
+  { label: "eCom", slugs: ["coolwallet-pro-rebrand"], image: "/images/CaseStudy-eCom/buy with.png" },
 ];
 
 const titlesFor = (slugs: string[]) =>
@@ -304,7 +312,7 @@ export default function Hero() {
                 5+ years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
                 {HERO_DOMAINS.map((domain, i) => (
                   <Fragment key={domain.label}>
-                    <HeroDomainWord titles={titlesFor(domain.slugs)}>{domain.label}</HeroDomainWord>
+                    <HeroDomainWord titles={titlesFor(domain.slugs)} images={[{ src: domain.image, alt: "" }]}>{domain.label}</HeroDomainWord>
                     {i < HERO_DOMAINS.length - 2 ? ", " : i === HERO_DOMAINS.length - 2 ? ", and " : ""}
                   </Fragment>
                 ))}

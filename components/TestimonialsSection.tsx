@@ -12,15 +12,16 @@ import TestimonialCard from "./TestimonialCard";
 // Per-card look lives here, keyed by testimonial id, not in
 // data/testimonials.ts: border colors are design tokens (card-* family,
 // on request mapped from the mockup's colors to existing tokens), and
-// rotate/offset are this layout's own choreography.
-const CARD_STYLE: Record<string, { border: string; tilt: string }> = {
-  maxine: { border: "border-card-sand", tilt: "-rotate-[4deg] translate-y-3" },
-  bill: { border: "border-card-salmon", tilt: "rotate-[3deg]" },
-  kei: { border: "border-card-salmon-text", tilt: "rotate-[1deg] translate-y-2" },
-  henry: { border: "border-card-jade", tilt: "-rotate-[2deg] translate-y-4" },
-  james: { border: "border-card-sky", tilt: "-rotate-[2deg]" },
-  zoe: { border: "border-card-jade", tilt: "rotate-[2deg] -translate-y-2" },
-  vincent: { border: "border-card-sand", tilt: "-rotate-[3deg] translate-y-2" },
+// rotate/offset are this layout's own choreography. Each card's quote
+// mark takes its border color.
+const CARD_STYLE: Record<string, { border: string; mark: string; tilt: string }> = {
+  maxine: { border: "border-card-sand", mark: "text-card-sand", tilt: "-rotate-[4deg] translate-y-3" },
+  bill: { border: "border-card-salmon", mark: "text-card-salmon", tilt: "rotate-[3deg]" },
+  kei: { border: "border-card-salmon-text", mark: "text-card-salmon-text", tilt: "rotate-[1deg] translate-y-2" },
+  henry: { border: "border-card-jade", mark: "text-card-jade", tilt: "-rotate-[2deg] translate-y-4" },
+  james: { border: "border-card-sky", mark: "text-card-sky", tilt: "-rotate-[2deg]" },
+  zoe: { border: "border-card-jade", mark: "text-card-jade", tilt: "rotate-[2deg] -translate-y-2" },
+  vincent: { border: "border-card-sand", mark: "text-card-sand", tilt: "-rotate-[3deg] translate-y-2" },
 };
 
 const TOP_IDS = ["maxine", "bill", "kei", "henry"];
@@ -39,7 +40,7 @@ function Card({ testimonial, className }: { testimonial: QuoteTestimonial; class
     <TestimonialCard
       testimonial={testimonial}
       borderClassName={CARD_STYLE[testimonial.id]?.border}
-      markClassName="text-card-salmon-text"
+      markClassName={CARD_STYLE[testimonial.id]?.mark}
       className={className}
     />
   );
@@ -77,9 +78,7 @@ export default function TestimonialsSection() {
         <RevealGroup className="-mt-3 flex items-center justify-center" stagger={0.08}>
           {portrait && (
             <RevealItem className="relative z-[1] shrink-0">
-              <div className="hover-tilt relative h-[200px] w-[200px] overflow-hidden rounded-full bg-card-jade xl:h-[220px] xl:w-[220px]">
-                {/* bg-card-jade fills the circle — the portrait is a transparent
-                    cut-out PNG, so without it the circle edge disappears. */}
+              <div className="hover-tilt relative h-[200px] w-[200px] overflow-hidden rounded-full xl:h-[220px] xl:w-[220px]">
                 <Image src={portrait.src} alt={portrait.alt} fill sizes="220px" className="object-cover object-top" />
               </div>
             </RevealItem>
