@@ -249,9 +249,7 @@ export default function Hero() {
                   Hi, I&apos;m Yiting. I{" "}
                   <HeroPreviewWord images={HEADLINE_PREVIEWS.design}>design</HeroPreviewWord>,{" "}
                   <HeroPreviewWord images={HEADLINE_PREVIEWS.code}>code</HeroPreviewWord>, and do{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.marketing} className="text-fg-secondary">
-                    marketing.
-                  </HeroPreviewWord>
+                  <HeroPreviewWord images={HEADLINE_PREVIEWS.marketing}>marketing.</HeroPreviewWord>
                 </h1>
                 {HERO_TAGS_VISIBLE && HERO_TAGS.map((tag) => <HeroTagCard key={tag.label} {...tag} />)}
               </div>
