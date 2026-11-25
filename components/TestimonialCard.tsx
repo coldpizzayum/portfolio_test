@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { QuoteTestimonial, Testimonial } from "@/data/testimonials";
 import { renderInline } from "./renderInline";
+import { cn } from "@/lib/utils";
 
 interface TestimonialCardProps {
   testimonial: Testimonial;
@@ -12,6 +13,13 @@ interface TestimonialCardProps {
    *  `testimonial.position`. Omitted for the mobile stack, which renders
    *  upright and in normal flex-column flow instead. */
   position?: CSSProperties;
+  /** Layout-only extras (width etc.), merged with cn(). */
+  className?: string;
+  /** Border color class (e.g. "border-card-sand"). When set, replaces the
+   *  data's inline `borderColor`. */
+  borderClassName?: string;
+  /** Quote-mark glyph color — see QuoteCardContent. */
+  markClassName?: string;
 }
 
 /** The two quote-card variants: "avatar" (quote-mark + avatar circle +
@@ -23,7 +31,16 @@ interface TestimonialCardProps {
  *  `PressCardContent` in `FeedbackStack.tsx` — the two are the same card
  *  family's named variants, one for testimonial quotes, one for press
  *  mentions. */
-export function QuoteCardContent({ testimonial, sizeClass }: { testimonial: QuoteTestimonial; sizeClass: string }) {
+export function QuoteCardContent({
+  testimonial,
+  sizeClass,
+  markClassName = "text-fg",
+}: {
+  testimonial: QuoteTestimonial;
+  sizeClass: string;
+  /** Color of the avatar variant's quote-mark glyph. */
+  markClassName?: string;
+}) {
   return (
     <>
       {testimonial.variant === "star" ? (
@@ -44,7 +61,7 @@ export function QuoteCardContent({ testimonial, sizeClass }: { testimonial: Quot
         // be mb-1.5 (6px, off the 4px grid and inconsistent with its
         // sibling); no reason for the quote-mark to sit closer to its quote
         // than the star rating does to its own.
-        <span aria-hidden="true" className="mb-2 block text-[28px] leading-[0.8] text-fg">
+        <span aria-hidden="true" className={`mb-2 block text-[28px] leading-[0.8] ${markClassName}`}>
           &ldquo;
         </span>
       )}
@@ -94,7 +111,13 @@ const HOVER_ROTATE_BOOST = 6;
 // known exceptions).
 const QUOTE_CARD_SHADOW = "shadow-[0_4px_16px_rgba(0,0,0,0.1),0_2px_12px_rgba(0,0,0,0.07)]";
 
-export default function TestimonialCard({ testimonial, position }: TestimonialCardProps) {
+export default function TestimonialCard({
+  testimonial,
+  position,
+  className,
+  borderClassName,
+  markClassName,
+}: TestimonialCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
   // Rotation is only meant for the desktop scatter; the mobile stack (a
@@ -143,10 +166,14 @@ export default function TestimonialCard({ testimonial, position }: TestimonialCa
       // p-7 pb-6 is this card family's own hand-tuned padding, deliberately
       // not on the shared card-padding tokens (--spacing-card-work etc.)
       // used by WorkCard/MoreCaseStudies.
-      className={`${wrapperClassName} w-[280px] rounded-2xl border-2 bg-white p-7 pb-6 text-left ${QUOTE_CARD_SHADOW} transition-transform duration-300 hover:scale-[1.03]`}
-      style={{ ...style, zIndex, borderColor: testimonial.borderColor }}
+      className={cn(
+        `${wrapperClassName} w-[280px] rounded-2xl border-2 bg-white p-7 pb-6 text-left ${QUOTE_CARD_SHADOW} transition-transform duration-300 hover:scale-[1.03]`,
+        borderClassName,
+        className
+      )}
+      style={{ ...style, zIndex, borderColor: borderClassName ? undefined : testimonial.borderColor }}
     >
-      <QuoteCardContent testimonial={testimonial} sizeClass="text-caption" />
+      <QuoteCardContent testimonial={testimonial} sizeClass="text-caption" markClassName={markClassName} />
     </div>
   );
 }
