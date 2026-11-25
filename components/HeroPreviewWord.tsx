@@ -55,7 +55,7 @@ export default function HeroPreviewWord({
   const poses = FAN_POSES[images.length] ?? FAN_POSES[3];
 
   return (
-    <span className={cn("group relative inline-block whitespace-nowrap hover:z-10", className)}>
+    <span className={cn("group relative inline-block cursor-default whitespace-nowrap hover:z-10", className)}>
       <span
         aria-hidden="true"
         className="pointer-events-none absolute bottom-[0.72em] left-1/2 z-[1] h-0 w-0 [clip-path:inset(-20em_-20em_0_-20em)]"
