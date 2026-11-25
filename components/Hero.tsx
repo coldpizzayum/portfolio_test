@@ -6,6 +6,8 @@ import Button from "./Button";
 import GlassCard from "./GlassCard";
 import HeroVideoCard from "./HeroVideoCard";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
+import HeroDomainWord from "./HeroDomainWord";
+import { workItems } from "@/data/caseStudies";
 import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 
 interface FanCard {
@@ -218,8 +220,20 @@ const HEADLINE_PREVIEWS: Record<"design" | "code" | "marketing", HeroPreviewImag
 };
 
 // Domains named in the intro paragraph (on request, replacing the old
-// bordered skill-tag pills) — underlined inline words, not links.
-const HERO_DOMAINS = ["B2B", "FinTech", "MarTech", "eCom"];
+// bordered skill-tag pills) — underlined inline words, not links. Hovering
+// one shows the matching case study titles next to the cursor (see
+// HeroDomainWord). Mapped by workItems slug rather than derived from
+// workItems.tags, since "MarTech" isn't a tag and the paragraph's short
+// labels don't match the tag names ("eCom" vs "eCommerce").
+const HERO_DOMAINS: { label: string; slugs: string[] }[] = [
+  { label: "B2B", slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"] },
+  { label: "FinTech", slugs: ["coolwallet-pro-rebrand"] },
+  { label: "MarTech", slugs: ["web3-wallet-defi-dashboard", "influencer-marketing-management-tool"] },
+  { label: "eCom", slugs: ["coolwallet-pro-rebrand"] },
+];
+
+const titlesFor = (slugs: string[]) =>
+  slugs.map((slug) => workItems.find((item) => item.slug === slug)?.title).filter((t): t is string => Boolean(t));
 
 export default function Hero() {
   return (
@@ -257,8 +271,8 @@ export default function Hero() {
               <p className="text-body text-fg">
                 5+ years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
                 {HERO_DOMAINS.map((domain, i) => (
-                  <Fragment key={domain}>
-                    <span className="underline underline-offset-2">{domain}</span>
+                  <Fragment key={domain.label}>
+                    <HeroDomainWord titles={titlesFor(domain.slugs)}>{domain.label}</HeroDomainWord>
                     {i < HERO_DOMAINS.length - 2 ? ", " : i === HERO_DOMAINS.length - 2 ? ", and " : ""}
                   </Fragment>
                 ))}
