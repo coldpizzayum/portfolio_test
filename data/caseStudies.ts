@@ -218,6 +218,10 @@ export interface CaseStudy {
    *  renders when `meta` is also set (it lives inside the #overview
    *  card, which itself only exists then). */
   overviewVideo?: { src: string; alt: string };
+  /** A live, embeddable web app — makes the hero image clickable (hover
+   *  shows a cursor-following "Try the live demo" label, click opens the app
+   *  in a phone-sized lightbox; see LiveDemoHero). */
+  liveDemo?: { src: string; title: string };
   sections: CaseStudySection[];
 }
 
@@ -803,7 +807,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "coolwallet-pro",
-    title: "eCommerce redesign",
+    title: "Crypto wallet eCommerce redesign",
     year: "CoolBitX / 2021",
     subtitle:
       "Redesigned CoolWallet's eCommerce experience to support new products, markets, and business growth.",
@@ -1100,6 +1104,10 @@ export const caseStudies: CaseStudy[] = [
       "Built an AI-powered app that turns my German class notes into vocabulary cards and real-life scenario practice I can do anywhere.",
     tags: ["AI", "Mobile App", "0 to 1"],
     heroImage: "/images/German/Slide.png",
+    liveDemo: {
+      src: "https://pretzel-bits.vercel.app/demo",
+      title: "AI German learning app live demo",
+    },
     meta: {
       role: "Designed, built, and shipped this app.",
       team: [{ initials: "YH", label: "Me (solo)" }],
