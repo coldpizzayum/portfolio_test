@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { PreviewFan, type HeroPreviewImage } from "./HeroPreviewWord";
 
 /**
  * Underlined domain word in the Hero intro (B2B, FinTech…), linking to
@@ -13,8 +14,18 @@ import Link from "next/link";
  * (pointerType check): touch taps don't open it, since there's no hover
  * to close it again. The label is portaled to <body> so `position: fixed`
  * tracks the viewport regardless of any transformed ancestor.
+ * Hover also slides a preview image up from behind the word — the same
+ * PreviewFan the headline words use, sized up in em for body text.
  */
-export default function HeroDomainWord({ children, titles }: { children: string; titles: string[] }) {
+export default function HeroDomainWord({
+  children,
+  titles,
+  images,
+}: {
+  children: string;
+  titles: string[];
+  images: HeroPreviewImage[];
+}) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
   const track = (e: React.PointerEvent) => {
@@ -26,12 +37,13 @@ export default function HeroDomainWord({ children, titles }: { children: string;
     <>
       <Link
         href="/case-study"
-        className="cursor-pointer underline underline-offset-2 transition-colors hover:text-cta-text"
+        className="group relative inline-block cursor-pointer transition-colors hover:z-10 hover:text-cta-text"
         onPointerEnter={track}
         onPointerMove={track}
         onPointerLeave={() => setPos(null)}
       >
-        {children}
+        <PreviewFan images={images} cardClassName="h-[4em] w-[6em]" />
+        <span className="relative z-[2] underline underline-offset-2">{children}</span>
       </Link>
       {pos &&
         titles.length > 0 &&
