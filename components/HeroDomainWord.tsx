@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { PreviewFan, type HeroPreviewImage } from "./HeroPreviewWord";
 
 /**
@@ -55,7 +56,7 @@ export function HoverNote({ children, note, className }: { children: string; not
   const { pos, handlers } = useCursorLabel();
   return (
     <>
-      <span className={className} {...handlers}>
+      <span className={cn("cursor-pointer", className)} {...handlers}>
         {children}
       </span>
       {pos && <CursorLabel pos={pos} lines={[note]} />}
