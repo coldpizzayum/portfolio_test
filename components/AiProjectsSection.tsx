@@ -26,7 +26,7 @@ function InlineIcon({ children, className }: { children: ReactNode; className: s
 export default function AiProjectsSection() {
   return (
     <section className="px-shell py-section md:px-shell-lg md:py-section-lg">
-      <GlassCard>
+      <GlassCard surface="white">
         <div className="relative z-[1] flex flex-col gap-10 md:flex-row md:items-center md:justify-between">
           <div className="max-w-[480px] shrink-0">
             <h2 className="mb-heading-gap-h2 text-h2 tracking-[-0.03em] text-fg">

@@ -7,6 +7,12 @@ interface GlassCardProps {
    *  which needs its bottom edge padding-free so its fade-out overlay can
    *  bleed flush to the card's own bottom edge. */
   padding?: "default" | "no-bottom";
+  /** "plain" (default) follows the sitewide CARD_STYLE_ENABLED flag below.
+   *  "white" (on request, Hero + AiProjectsSection) always renders a plain
+   *  rounded white surface — no dot-grid/gradient/shadow — so those two
+   *  sections read as framed cards on the page bg even while the sitewide
+   *  glass treatment stays off. */
+  surface?: "plain" | "white";
   /** Escape hatch for the rare one-off addition. tailwind-merge resolves
    *  conflicts deterministically, so a conflicting padding utility here
    *  would reliably win over the `padding` prop's own class — but treat
@@ -43,13 +49,14 @@ const CARD_STYLE_ENABLED = false;
  * compose with `<Reveal>` around it where that's needed (see
  * JourneyTimeline), so styling and animation stay separate concerns.
  */
-export default function GlassCard({ children, padding = "default", className = "" }: GlassCardProps) {
+export default function GlassCard({ children, padding = "default", surface = "plain", className = "" }: GlassCardProps) {
   return (
     <div
       className={cn(
         "relative mx-auto max-w-[1200px] overflow-hidden",
         CARD_STYLE_ENABLED &&
           "bg-dot-grid rounded-2xl bg-gradient-to-br from-white/88 via-white/76 to-white/70 shadow-card backdrop-blur-[12px] md:rounded-[20px]",
+        surface === "white" && "rounded-2xl bg-white/70 md:rounded-[20px]",
         PADDING_CLASSES[padding],
         className
       )}

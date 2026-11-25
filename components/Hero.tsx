@@ -263,7 +263,7 @@ const domainLinks = HERO_DOMAINS.map((domain) => {
 export default function Hero() {
   return (
     <section id="hero" className="px-shell pt-hero-top pb-section md:px-shell-lg md:pt-hero-top-lg md:pb-section-lg">
-      <GlassCard>
+      <GlassCard surface="white">
         <div className="relative z-[1] flex flex-col items-start gap-0">
           {/* Headline + framed photo row (on request, from a mockup).
               Photo is still the self-intro video (hover-pause/click-
