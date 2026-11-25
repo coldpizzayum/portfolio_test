@@ -6,8 +6,8 @@ import Link from "next/link";
 import { PreviewFan, type HeroPreviewImage } from "./HeroPreviewWord";
 
 /**
- * Underlined domain word in the Hero intro (B2B, FinTech…), linking to
- * the /case-study index. On mouse
+ * Underlined domain word in the Hero intro (B2B, FinTech…), linking
+ * straight to its case study page. On mouse
  * hover the word turns text-cta-text and a small label follows the
  * cursor listing the case study titles behind that domain, each cut to
  * one line (truncate). Mouse-only
@@ -19,10 +19,12 @@ import { PreviewFan, type HeroPreviewImage } from "./HeroPreviewWord";
  */
 export default function HeroDomainWord({
   children,
+  href,
   titles,
   images,
 }: {
   children: string;
+  href: string;
   titles: string[];
   images: HeroPreviewImage[];
 }) {
@@ -36,7 +38,7 @@ export default function HeroDomainWord({
   return (
     <>
       <Link
-        href="/case-study"
+        href={href}
         className="group relative inline-block cursor-pointer transition-colors hover:z-10 hover:text-cta-text"
         onPointerEnter={track}
         onPointerMove={track}
