@@ -101,7 +101,10 @@ function SketchNote({ text, className }: { text: string; className: string }) {
 // referenced from a mockup: "Based in Berlin" + döner, "From Taiwan" +
 // bubble tea). White pill with a card-sand outline/text, the emoji
 // overlapping one end. Placement/rotation come in via className so each
-// sticker can sit on a different corner of the frame.
+// sticker can sit on a different corner of the frame. hover-tilt gives it
+// the same small tilt-on-hover as the photo itself (Tailwind's rotate-*
+// sets the separate `rotate` property, so it composes with hover-tilt's
+// `transform` instead of being replaced by it).
 function HeroSticker({
   label,
   emoji,
@@ -114,7 +117,7 @@ function HeroSticker({
   className: string;
 }) {
   return (
-    <span className={`pointer-events-none absolute z-10 ${className}`}>
+    <span className={`hover-tilt absolute z-10 ${className}`}>
       <span className="relative block whitespace-nowrap rounded-full border-2 border-card-sand bg-white px-4 py-1 text-body font-semibold text-card-sand shadow-float">
         {label}
       </span>
@@ -219,6 +222,17 @@ const HEADLINE_PREVIEWS: Record<"design" | "code" | "marketing", HeroPreviewImag
   ],
 };
 
+// Photos that pop out from behind the hero photo frame on hover — reused
+// from OutsideWork's grid. x/y are offsets of each card's center from the
+// frame's center; the frame is 300px square at md+. They fan out to the
+// left/top-left: straight up gets clipped by GlassCard's overflow-hidden
+// top edge, and the top-right corner is taken by the Berlin sticker.
+const PHOTO_POPS: { src: string; x: string; y: string; r: string }[] = [
+  { src: "/images/outside-work/dance in prague.JPG", x: "-235px", y: "-45px", r: "-12deg" },
+  { src: "/images/outside-work/col3-top.jpeg", x: "-135px", y: "-135px", r: "-5deg" },
+  { src: "/images/outside-work/col3-bottom.jpeg", x: "-200px", y: "100px", r: "9deg" },
+];
+
 // Domains named in the intro paragraph (on request, replacing the old
 // bordered skill-tag pills) — underlined inline words, not links. Hovering
 // one shows the matching case study titles next to the cursor (see
@@ -246,7 +260,25 @@ export default function Hero() {
               frame with two stickers on its corners. Stacked on mobile
               (photo first), side by side from md+. */}
           <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-16">
-            <div className="relative mt-9 ml-2 shrink-0 md:mt-0 md:mr-6 md:ml-0">
+            <div className="group/photo relative hover:z-10 mt-9 ml-2 shrink-0 md:mt-0 md:mr-6 md:ml-0">
+              {/* Pop-out photos (on request, referenced from maggie-app.com's
+                  "our story" card stack): tucked behind the frame at rest,
+                  they spring up and out from behind it while the photo
+                  block is hovered. Rendered before the frame so the frame
+                  paints on top of them; hover:z-10 on this block lifts
+                  them above the headline column they overlap. Offsets are kept small enough to
+                  stay inside GlassCard's overflow-hidden padding box. */}
+              <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 hidden h-0 w-0 md:block">
+                {PHOTO_POPS.map((pop, i) => (
+                  <span
+                    key={pop.src}
+                    className="absolute top-0 left-0 h-[150px] w-[124px] overflow-hidden rounded-xl border-4 border-white bg-white opacity-0 shadow-float transition-[translate,rotate,scale,opacity] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] [scale:0.6] [translate:-50%_-50%] group-hover/photo:opacity-100 group-hover/photo:[rotate:var(--r)] group-hover/photo:[scale:1] group-hover/photo:[transition-delay:var(--d)] group-hover/photo:[translate:calc(-50%+var(--x))_calc(-50%+var(--y))] motion-reduce:transition-none"
+                    style={{ "--x": pop.x, "--y": pop.y, "--r": pop.r, "--d": `${i * 60}ms` } as CSSProperties}
+                  >
+                    <Image src={pop.src} alt="" fill sizes="124px" className="object-cover" />
+                  </span>
+                ))}
+              </div>
               <HeroVideoCard bg="bg-card-photo" rotation={0} shape="polaroid" />
               <HeroSticker label="Based in Berlin" emoji="🥙" emojiSide="start" className="-top-4 -right-10 rotate-[18deg]" />
               <HeroSticker label="From Taiwan" emoji="🧋" emojiSide="end" className="-bottom-5 right-2 -rotate-[4deg]" />
