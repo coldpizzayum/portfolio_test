@@ -30,11 +30,14 @@ const FAN_POSES: Record<number, { x: string; y: string; r: string }[]> = {
 
 /**
  * Underlined headline word that fans out a small stack of preview images
- * on hover. Pure CSS (group-hover), so it stays a server component; the
+ * on hover; the word itself fades to text-fg-secondary while hovered. Pure CSS (group-hover), so it stays a server component; the
  * cards are decorative (aria-hidden) and hover-only — Tailwind's hover
  * variants already skip touch-only devices.
  *
- * Stacking: the word's text sits in its own z-[2] layer with a soft
+ * Stacking: the hovered word lifts itself (hover:z-10) above the other
+ * preview words, so its cards cover the headline line above — otherwise
+ * an earlier word's own z-[2] text layer would paint over them. Inside,
+ * the word's text sits in its own z-[2] layer with a soft
  * bg-colored halo (::before) behind it, so cards that rise past the
  * underline read as coming out from *behind* the word. The card layer is
  * a zero-size anchor near the top of the letters, clipped along its bottom
@@ -52,7 +55,7 @@ export default function HeroPreviewWord({
   const poses = FAN_POSES[images.length] ?? FAN_POSES[3];
 
   return (
-    <span className={cn("group relative inline-block whitespace-nowrap", className)}>
+    <span className={cn("group relative inline-block whitespace-nowrap hover:z-10", className)}>
       <span
         aria-hidden="true"
         className="pointer-events-none absolute bottom-[0.72em] left-1/2 z-[1] h-0 w-0 [clip-path:inset(-20em_-20em_0_-20em)]"
@@ -74,7 +77,7 @@ export default function HeroPreviewWord({
           </span>
         ))}
       </span>
-      <span className="relative z-[2] underline decoration-[0.07em] underline-offset-[0.12em] before:absolute before:inset-[0_-0.18em] before:-z-10 before:bg-gradient-to-b before:from-transparent before:via-bg before:to-transparent before:opacity-0 before:transition-opacity group-hover:before:opacity-100">
+      <span className="relative z-[2] underline transition-colors group-hover:text-fg-secondary decoration-[0.07em] underline-offset-[0.12em] before:absolute before:inset-[0_-0.18em] before:-z-10 before:bg-gradient-to-b before:from-transparent before:via-bg before:to-transparent before:opacity-0 before:transition-opacity group-hover:before:opacity-100">
         {children}
       </span>
     </span>
