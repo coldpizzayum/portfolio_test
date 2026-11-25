@@ -17,6 +17,52 @@ import { PreviewFan, type HeroPreviewImage } from "./HeroPreviewWord";
  * Hover also slides a preview image up from behind the word — the same
  * PreviewFan the headline words use, sized up in em for body text.
  */
+type Pos = { x: number; y: number };
+
+/** Mouse-only cursor tracking for CursorLabel (see the file comment). */
+function useCursorLabel() {
+  const [pos, setPos] = useState<Pos | null>(null);
+  const track = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    setPos({ x: e.clientX, y: e.clientY });
+  };
+  return { pos, handlers: { onPointerEnter: track, onPointerMove: track, onPointerLeave: () => setPos(null) } };
+}
+
+/** Small dark label that follows the cursor, one truncated line per entry. */
+function CursorLabel({ pos, lines }: { pos: Pos; lines: string[] }) {
+  if (lines.length === 0) return null;
+  return createPortal(
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed z-[150] flex max-w-[280px] flex-col gap-1 overflow-hidden rounded-lg bg-fg px-3 py-2 text-caption text-bg shadow-float"
+      // Clamped so the 280px-max label never runs off the right edge.
+      style={{ left: Math.min(pos.x + 16, window.innerWidth - 296), top: pos.y + 20 }}
+    >
+      {lines.map((line) => (
+        <span key={line} className="truncate">
+          {line}
+        </span>
+      ))}
+    </div>,
+    document.body
+  );
+}
+
+/** Inline text with a cursor-following note on hover (no link) — e.g. the
+ *  Hero's "Dicas Inventory." → "Coming soon". */
+export function HoverNote({ children, note, className }: { children: string; note: string; className?: string }) {
+  const { pos, handlers } = useCursorLabel();
+  return (
+    <>
+      <span className={className} {...handlers}>
+        {children}
+      </span>
+      {pos && <CursorLabel pos={pos} lines={[note]} />}
+    </>
+  );
+}
+
 export default function HeroDomainWord({
   children,
   href,
@@ -28,42 +74,19 @@ export default function HeroDomainWord({
   titles: string[];
   images: HeroPreviewImage[];
 }) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-
-  const track = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    setPos({ x: e.clientX, y: e.clientY });
-  };
+  const { pos, handlers } = useCursorLabel();
 
   return (
     <>
       <Link
         href={href}
         className="group relative inline-block cursor-pointer transition-colors hover:z-10 hover:text-cta-text"
-        onPointerEnter={track}
-        onPointerMove={track}
-        onPointerLeave={() => setPos(null)}
+        {...handlers}
       >
         <PreviewFan images={images} cardClassName="h-[4em] w-[6em]" />
         <span className="relative z-[2] underline underline-offset-2">{children}</span>
       </Link>
-      {pos &&
-        titles.length > 0 &&
-        createPortal(
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed z-[150] flex max-w-[280px] flex-col overflow-hidden gap-1 rounded-lg bg-fg px-3 py-2 text-caption text-bg shadow-float"
-            // Clamped so the 280px-max label never runs off the right edge.
-            style={{ left: Math.min(pos.x + 16, window.innerWidth - 296), top: pos.y + 20 }}
-          >
-            {titles.map((title) => (
-              <span key={title} className="truncate">
-                {title}
-              </span>
-            ))}
-          </div>,
-          document.body
-        )}
+      {pos && <CursorLabel pos={pos} lines={titles} />}
     </>
   );
 }

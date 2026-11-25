@@ -6,7 +6,7 @@ import Button from "./Button";
 import GlassCard from "./GlassCard";
 import HeroVideoCard from "./HeroVideoCard";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
-import HeroDomainWord from "./HeroDomainWord";
+import HeroDomainWord, { HoverNote } from "./HeroDomainWord";
 import { workItems } from "@/data/caseStudies";
 import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 
@@ -325,7 +325,9 @@ export default function Hero() {
                     {i < domainLinks.length - 2 ? ", " : i === domainLinks.length - 2 ? ", and " : ""}
                   </Fragment>
                 ))}
-                . Now building <strong className="font-bold underline underline-offset-2">Dicas Inventory.</strong>
+                . Now building <HoverNote note="Coming soon" className="font-bold underline underline-offset-2">
+                  Dicas Inventory.
+                </HoverNote>
               </p>
             </div>
           </div>
