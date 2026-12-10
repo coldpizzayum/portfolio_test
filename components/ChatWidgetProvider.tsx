@@ -8,6 +8,12 @@ interface ChatWidgetContextValue {
   close: () => void;
 }
 
+/** Both chat entry points (ChatWidget's desktop floating button and
+ *  Header's mobile nav-bar avatar) are gated on this, so the whole feature
+ *  stays off the live site while it isn't ready, without removing any
+ *  code. Flip to true to bring the chatbot back. */
+export const CHAT_ENTRY_VISIBLE = false;
+
 const ChatWidgetContext = createContext<ChatWidgetContextValue | null>(null);
 
 /**

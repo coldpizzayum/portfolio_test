@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
 import ChatAvatarIcon from "./ChatAvatarIcon";
-import { useChatWidget } from "./ChatWidgetProvider";
+import { CHAT_ENTRY_VISIBLE, useChatWidget } from "./ChatWidgetProvider";
 import { trackEvent } from "@/lib/analytics";
 
 interface NavLink {
@@ -198,14 +198,16 @@ export default function Header() {
           {/* Opens the chat fullscreen on mobile (see ChatWidget.tsx) —
               this button is the only way to open it on mobile now, since
               ChatWidget's own floating trigger is desktop-only. */}
-          <button
-            type="button"
-            aria-label="Chat about Yiting"
-            onClick={open}
-            className={`${PILL_SURFACE} flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden`}
-          >
-            <ChatAvatarIcon />
-          </button>
+          {CHAT_ENTRY_VISIBLE && (
+            <button
+              type="button"
+              aria-label="Chat about Yiting"
+              onClick={open}
+              className={`${PILL_SURFACE} flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden`}
+            >
+              <ChatAvatarIcon />
+            </button>
+          )}
         </div>
 
         {/* Desktop: full-width fixed bar pinned to the very top edge (on

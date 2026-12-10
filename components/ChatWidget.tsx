@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ExternalLink, HelpCircle } from "lucide-react";
 import Button from "./Button";
 import ChatAvatarIcon from "./ChatAvatarIcon";
-import { useChatWidget } from "./ChatWidgetProvider";
+import { CHAT_ENTRY_VISIBLE, useChatWidget } from "./ChatWidgetProvider";
 import { trackEvent } from "@/lib/analytics";
 
 // Keep these two in sync by hand with their server-side counterparts —
@@ -311,7 +311,7 @@ export default function ChatWidget() {
        *  request, referenced from a benshih.design nav-bar screenshot),
        *  since the mobile panel below opens fullscreen rather than
        *  floating in this same corner. */}
-      {!isOpen && (
+      {CHAT_ENTRY_VISIBLE && !isOpen && (
         // Custom circular button, not <Button>'s locked rounded-lg/40px
         // square shape (same reasoning as the panel's close/send buttons
         // below) — 56px, rounded-full, shadow-float (this site's
