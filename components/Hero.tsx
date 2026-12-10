@@ -6,7 +6,8 @@ import Button from "./Button";
 import GlassCard from "./GlassCard";
 import HeroVideoCard from "./HeroVideoCard";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
-import HeroDomainWord, { HoverNote } from "./HeroDomainWord";
+import HeroDomainWord from "./HeroDomainWord";
+import { HoverNote } from "./CursorLabel";
 import { workItems } from "@/data/caseStudies";
 import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 

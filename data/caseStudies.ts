@@ -206,8 +206,9 @@ export interface CaseStudy {
    *  at the card's bottom, if there are no impact stats) — on request,
    *  referenced from benshih.design's ai-translation-review page. Only
    *  renders when `meta` is also set (it lives inside the #overview
-   *  card, which itself only exists then). */
-  overviewVideo?: { src: string; alt: string };
+   *  card, which itself only exists then). `note`, if set, shows as a
+   *  cursor-following label while the video is hovered (see CursorNote). */
+  overviewVideo?: { src: string; alt: string; note?: string };
   /** A live, embeddable web app — makes the hero image clickable (hover
    *  shows a cursor-following "Try the live demo" label, click opens the app
    *  in a phone-sized lightbox; see LiveDemoHero). */
@@ -239,6 +240,7 @@ export const caseStudies: CaseStudy[] = [
     overviewVideo: {
       src: "/videos/web3/wallet-selector.mp4",
       alt: "Wallet Selector walkthrough",
+      note: "The original app is no longer live. This demo was rebuilt with vibe coding.",
     },
     impactStats: [
       {
