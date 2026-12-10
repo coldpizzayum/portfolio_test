@@ -101,7 +101,7 @@ export default function HeroVideoCard({
             : shape === "square"
               ? `hover-tilt relative h-[220px] w-[220px] shrink-0 overflow-hidden rounded-[32px] shadow-float md:h-[260px] md:w-[260px] ${bg}`
               : shape === "polaroid"
-                ? `hover-tilt relative h-[236px] w-[236px] shrink-0 rotate-[4deg] rounded-[28px] bg-white p-3 shadow-float md:h-[300px] md:w-[300px]`
+                ? `hover-tilt relative h-[236px] w-[236px] shrink-0 rotate-[4deg] rounded-[28px] bg-white p-3 shadow-float md:h-[260px] md:w-[260px]`
                 : `fan-card-rotate relative h-[286px] w-[256px] overflow-hidden rounded-[20px] shadow-[0_4px_16px_rgba(16,24,40,0.08),0_0_0_1px_rgba(0,0,0,0.04)] hover:shadow-hover xl:h-[360px] xl:w-[320px] xl:rounded-[24px] ${bg}`
         }
         style={shape !== "card" ? undefined : ({ "--rotate": `${rotation}deg` } as CSSProperties)}

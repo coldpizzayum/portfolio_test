@@ -99,9 +99,8 @@ function SketchNote({ text, className }: { text: string; className: string }) {
 }
 
 // Sticker-style label pinned to the hero photo's frame (on request,
-// referenced from a mockup: "Based in Berlin" + döner, "From Taiwan" +
-// bubble tea). White pill with a card-sand outline/text, the emoji
-// overlapping one end. Placement/rotation come in via className so each
+// referenced from a mockup: "Based in Berlin" + döner). Filled card-sand
+// pill with white text, the emoji overlapping one end. Placement/rotation come in via className so each
 // sticker can sit on a different corner of the frame. hover-tilt gives it
 // the same small tilt-on-hover as the photo itself (Tailwind's rotate-*
 // sets the separate `rotate` property, so it composes with hover-tilt's
@@ -119,7 +118,7 @@ function HeroSticker({
 }) {
   return (
     <span className={`hover-tilt absolute z-10 ${className}`}>
-      <span className="relative block whitespace-nowrap rounded-full border-2 border-card-sand bg-white px-4 py-1 text-body font-semibold text-card-sand shadow-float">
+      <span className="relative block whitespace-nowrap rounded-full bg-card-sand px-4 py-1 text-body font-semibold text-white shadow-float">
         {label}
       </span>
       <span
@@ -208,24 +207,18 @@ const FAN_CARDS: FanCard[] = [
 // instead), filtered rather than duplicated so copy stays single-sourced.
 const FLAT_CARDS = FAN_CARDS.filter((card) => !card.isPhoto);
 
-// Images that fan out above each underlined headline word on hover (see
-// HeroPreviewWord). Last entry is the front card.
-const HEADLINE_PREVIEWS: Record<"design" | "code" | "marketing", HeroPreviewImage[]> = {
-  design: [{ src: "/images/CoolWallet.png", alt: "CoolWallet Pro rebrand" }],
-  code: [
-    { src: "/images/Web3/Web3 Console.png", alt: "Web3 wallet DeFi dashboard" },
-    { src: "/images/Influencer Marketing/Influencer Matcher.png", alt: "Influencer marketing management tool" },
-  ],
-  marketing: [
-    { src: "/images/CaseStudy-eCom/Marketing material/MKT Campaign material.png", alt: "Marketing campaign material" },
-    { src: "/images/CaseStudy-eCom/Marketing material/international market.png", alt: "Marketing material for international markets" },
-    { src: "/images/CaseStudy-eCom/Marketing material/zh-en.png", alt: "Marketing material localized in Chinese and English" },
-  ],
-};
+// Images that fan out above "Product Builder" on hover (see
+// HeroPreviewWord) — the former "design" + "code" word previews combined
+// (on request). Last entry is the front card.
+const HEADLINE_PREVIEWS: HeroPreviewImage[] = [
+  { src: "/images/Web3/Web3 Console.png", alt: "Web3 wallet DeFi dashboard" },
+  { src: "/images/Influencer Marketing/Influencer Matcher.png", alt: "Influencer marketing management tool" },
+  { src: "/images/CoolWallet.png", alt: "CoolWallet Pro rebrand" },
+];
 
 // Photos that pop out from behind the hero photo frame on hover — reused
 // from OutsideWork's grid. x/y are offsets of each card's center from the
-// frame's center; the frame is 300px square at md+. They fan out to the
+// frame's center; the frame is 260px square at md+. They fan out to the
 // left/top-left: straight up gets clipped by GlassCard's overflow-hidden
 // top edge, and the top-right corner is taken by the Berlin sticker.
 const PHOTO_POPS: { src: string; x: string; y: string; r: string }[] = [
@@ -264,15 +257,18 @@ const domainLinks = HERO_DOMAINS.map((domain) => {
 export default function Hero() {
   return (
     <section id="hero" className="px-shell pt-hero-top pb-section md:px-shell-lg md:pt-hero-top-lg md:pb-section-lg">
-      <GlassCard surface="white">
+      {/* overflow-visible: the Berlin sticker's emoji sits above the photo
+          frame, close enough to the card's top edge that overflow-hidden
+          clips it. */}
+      <GlassCard surface="white" className="overflow-visible">
         <div className="relative z-[1] flex flex-col items-start gap-0">
           {/* Headline + framed photo row (on request, from a mockup).
               Photo is still the self-intro video (hover-pause/click-
               lightbox), now in HeroVideoCard's tilted white "polaroid"
               frame with two stickers on its corners. Stacked on mobile
               (photo first), side by side from md+. */}
-          <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-16">
-            <div className="group/photo relative hover:z-10 mt-9 ml-2 shrink-0 md:mt-0 md:mr-6 md:ml-0">
+          <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-8">
+            <div className="group/photo relative hover:z-10 mt-9 ml-2 shrink-0 md:mt-0 md:ml-0">
               {/* Pop-out photos (on request, referenced from maggie-app.com's
                   "our story" card stack): tucked behind the frame at rest,
                   they spring up and out from behind it while the photo
@@ -293,7 +289,6 @@ export default function Hero() {
               </div>
               <HeroVideoCard bg="bg-card-photo" rotation={0} shape="polaroid" />
               <HeroSticker label="Based in Berlin" emoji="🥙" emojiSide="start" className="-top-4 -right-10 rotate-[18deg]" />
-              <HeroSticker label="From Taiwan" emoji="🧋" emojiSide="end" className="-bottom-5 right-2 -rotate-[4deg]" />
             </div>
 
             <div className="max-w-full md:flex-1">
@@ -304,16 +299,15 @@ export default function Hero() {
                   real rendered box, not a collapsed zero-size container. */}
               <div className="relative mb-7">
                 <h1 className="text-h1 tracking-[-0.03em] text-fg">
-                  Hi, I&apos;m Yiting. I{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.design}>design</HeroPreviewWord>,{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.code}>code</HeroPreviewWord>, and do{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.marketing}>marketing.</HeroPreviewWord>
+                  Hi, I&apos;m Yiting
+                  <br />
+                  I&apos;m a <HeroPreviewWord images={HEADLINE_PREVIEWS}>Product Builder</HeroPreviewWord>
                 </h1>
                 {HERO_TAGS_VISIBLE && HERO_TAGS.map((tag) => <HeroTagCard key={tag.label} {...tag} />)}
               </div>
 
               <p className="text-body text-fg">
-                5+ years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
+                6 years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
                 {domainLinks.map((domain, i) => (
                   <Fragment key={domain.label}>
                     <HeroDomainWord
@@ -326,7 +320,12 @@ export default function Hero() {
                     {i < domainLinks.length - 2 ? ", " : i === domainLinks.length - 2 ? ", and " : ""}
                   </Fragment>
                 ))}
-                . Now building <HoverNote note="Coming soon" className="font-bold underline underline-offset-2">
+                . Now building{" "}
+                <HoverNote
+                  note="Live demo"
+                  href="https://inventory-os-demo-tau.vercel.app/p/parts/c13d56e2-4fac-41e5-964a-3f24a8b3e02e"
+                  className="font-bold underline underline-offset-2"
+                >
                   Dicas Inventory.
                 </HoverNote>
               </p>

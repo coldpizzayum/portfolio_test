@@ -41,11 +41,11 @@ export const metadata: Metadata = {
     template: "%s — Yiting Huang",
   },
   description:
-    "Yiting Huang is a Product Designer based in Berlin with 5+ years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
+    "Yiting Huang is a Product Designer based in Berlin with 6 years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
   openGraph: {
     title: "Yiting Huang — Product Designer",
     description:
-      "Product Designer based in Berlin with 5+ years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
+      "Product Designer based in Berlin with 6 years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
     url: siteUrl,
     siteName: "Yiting Huang",
     images: [{ url: "/images/summary_large_image.png", width: 1200, height: 630 }],
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Yiting Huang — Product Designer",
     description:
-      "Product Designer based in Berlin with 5+ years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
+      "Product Designer based in Berlin with 6 years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
     images: ["/images/summary_large_image.png"],
   },
 };

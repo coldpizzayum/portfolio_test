@@ -5,7 +5,7 @@ import OutsideWork from "@/components/OutsideWork";
 import GlassCard from "@/components/GlassCard";
 
 const DESCRIPTION =
-  "Yiting Huang, Product Designer in Berlin with 5 years of industry experience and a design education. Open to full-time, founding, and freelance roles.";
+  "Yiting Huang, Product Designer in Berlin with 6 years of industry experience and a design education. Open to full-time, founding, and freelance roles.";
 
 export const metadata: Metadata = {
   title: "About",

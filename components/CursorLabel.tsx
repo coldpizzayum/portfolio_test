@@ -43,15 +43,32 @@ export function CursorLabel({ pos, lines, wrap = false }: { pos: Pos; lines: str
   );
 }
 
-/** Inline text with a cursor-following note on hover (no link) — e.g. the
- *  Hero's "Dicas Inventory." → "Coming soon". */
-export function HoverNote({ children, note, className }: { children: string; note: string; className?: string }) {
+/** Inline text with a cursor-following note on hover — e.g. the Hero's
+ *  "Dicas Inventory." → "Live demo". With `href`, it's an external link
+ *  opening in a new tab. */
+export function HoverNote({
+  children,
+  note,
+  href,
+  className,
+}: {
+  children: string;
+  note: string;
+  href?: string;
+  className?: string;
+}) {
   const { pos, handlers } = useCursorLabel();
   return (
     <>
-      <span className={cn("cursor-pointer", className)} {...handlers}>
-        {children}
-      </span>
+      {href ? (
+        <a href={href} target="_blank" rel="noreferrer" className={cn("cursor-pointer", className)} {...handlers}>
+          {children}
+        </a>
+      ) : (
+        <span className={cn("cursor-pointer", className)} {...handlers}>
+          {children}
+        </span>
+      )}
       {pos && <CursorLabel pos={pos} lines={[note]} />}
     </>
   );

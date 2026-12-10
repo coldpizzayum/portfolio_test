@@ -19,10 +19,12 @@ function ListIcon() {
   );
 }
 
-function CloseIcon() {
+// Collapse control: a left-pointing arrow (on request, instead of an ✕) —
+// reads as "tuck this column away to the left" rather than "close".
+function CollapseIcon() {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
-      <path strokeLinecap="round" d="m5 5 10 10M15 5 5 15" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16 10H4m5-5-5 5 5 5" />
     </svg>
   );
 }
@@ -117,7 +119,7 @@ export default function CaseStudySideNav({ sections, hasOverview }: CaseStudySid
           aria-expanded={true}
           className="shrink-0 cursor-pointer text-fg-secondary transition-colors duration-300 hover:text-fg"
         >
-          <CloseIcon />
+          <CollapseIcon />
         </button>
       </div>
       <nav className="flex flex-col gap-2 text-sm">
