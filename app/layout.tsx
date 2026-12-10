@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { Caveat, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
+import { ChatWidgetProvider } from "@/components/ChatWidgetProvider";
 import "./globals.css";
 
 const sourceSerif = Source_Serif_4({
@@ -83,17 +85,31 @@ export default function RootLayout({
         {process.env.NODE_ENV === "development" && (
           <Script src="http://localhost:8097" strategy="beforeInteractive" />
         )}
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        {/* Fixed-position, renders nothing until opened — safe to mount
-         *  once here for every page. Positioned bottom-right (z-40); the
-         *  only other fixed bottom-of-screen element is Header's mobile
-         *  NavPills, which is bottom-center on mobile and top-center on
-         *  desktop (see Header.tsx) — ChatWidget sits higher up on mobile
-         *  (bottom-24, not bottom-8) specifically so the two don't crowd
-         *  the same corner/row on narrow screens. */}
-        <ChatWidget />
+        {/* Umami analytics — production-only so local dev visits don't
+         *  pollute the stats. afterInteractive is the next/script
+         *  equivalent of the snippet's `defer`. */}
+        {process.env.NODE_ENV === "production" && (
+          <Script
+            src="https://cloud.umami.is/script.js"
+            data-website-id="cb538ba2-af2f-46d1-8c4c-d1b462c23e48"
+            strategy="afterInteractive"
+          />
+        )}
+        {/* Header and ChatWidget are siblings but share one open/closed
+         *  state — Header's mobile nav bar carries the chat trigger icon,
+         *  ChatWidget owns the actual panel, see ChatWidgetProvider.tsx. */}
+        <ChatWidgetProvider>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          {/* Renders nothing until opened — safe to mount once here for
+           *  every page. Desktop: floating trigger, bottom-right (z-40).
+           *  Mobile: no separate trigger of its own anymore — the trigger
+           *  lives in Header's mobile nav row instead, and the open panel
+           *  goes fullscreen (see ChatWidget.tsx). */}
+          <ChatWidget />
+        </ChatWidgetProvider>
+        <Analytics />
       </body>
     </html>
   );

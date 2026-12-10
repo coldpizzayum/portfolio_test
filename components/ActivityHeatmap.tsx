@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 type Source = "github" | "claude";
 
 const YEARS = [2025, 2026] as const;
+type Period = (typeof YEARS)[number];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_LABELS: Record<number, string> = { 1: "Mon", 3: "Wed", 5: "Fri" };
 
@@ -15,14 +16,15 @@ const DAY_LABELS: Record<number, string> = { 1: "Mon", 3: "Wed", 5: "Fri" };
  *  is a standalone data-viz palette, not a design-system color token — don't
  *  extract individual steps out of it for use elsewhere. */
 const LEVEL_COLORS: Record<Source, string[]> = {
-  github: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+  github: ["#eff2f5", "#aceebb", "#4ac26b", "#2da44e", "#116329"],
   claude: ["#ebedf0", "#ffe0d6", "#ffb199", "#ff8a66", "#ff6553"],
 };
 
 /** Demo data window — placeholder activity only appears in this range, until the
  *  real GitHub / Claude Code APIs are wired up. */
 const ACTIVITY_START = Date.UTC(2025, 8, 1);
-const DEMO_TODAY = Date.UTC(2026, 6, 29);
+/** The date the GitHub data was last copied over by hand. */
+const DEMO_TODAY = Date.UTC(2026, 11, 4);
 
 /** Deterministic string hash so demo levels are stable across server/client renders
  *  (using Math.random() here would cause a hydration mismatch). */
@@ -45,47 +47,113 @@ const GITHUB_ACTIVITY: Record<string, number> = {
   "2025-09-10": 1,
   "2025-11-03": 1,
   "2025-11-16": 4,
-  "2025-12-01": 4,
-  "2025-12-08": 1,
-  "2025-12-10": 2,
-  "2026-01-07": 1,
-  "2026-01-19": 1,
-  "2026-02-02": 2,
-  "2026-02-04": 1,
-  "2026-02-05": 4,
-  "2026-03-13": 4,
-  "2026-03-16": 1,
-  "2026-03-17": 1,
-  "2026-03-18": 2,
-  "2026-03-19": 2,
-  "2026-03-20": 4,
-  "2026-03-21": 2,
-  "2026-04-22": 1,
-  "2026-04-23": 1,
-  "2026-05-03": 1,
-  "2026-05-07": 2,
-  "2026-05-13": 3,
-  "2026-05-15": 2,
-  "2026-05-18": 2,
-  "2026-05-19": 4,
-  "2026-05-21": 2,
-  "2026-06-01": 1,
-  "2026-06-19": 2,
-  "2026-06-20": 4,
+  "2025-12-11": 1,
+  "2025-12-15": 1,
+  "2025-12-17": 1,
+  "2025-12-22": 1,
+  "2026-01-26": 1,
+  "2026-01-27": 1,
+  "2026-01-29": 1,
+  "2026-03-06": 1,
+  "2026-03-09": 1,
+  "2026-03-10": 1,
+  "2026-03-11": 1,
+  "2026-03-12": 1,
+  "2026-03-13": 1,
+  "2026-03-14": 1,
+  "2026-04-26": 1,
+  "2026-04-27": 1,
+  "2026-04-30": 1,
+  "2026-05-01": 1,
+  "2026-05-06": 1,
+  "2026-05-08": 1,
+  "2026-05-11": 1,
+  "2026-05-12": 1,
+  "2026-05-14": 1,
+  "2026-05-25": 1,
+  "2026-06-11": 1,
+  "2026-06-12": 1,
+  "2026-06-13": 2,
+  "2026-06-22": 1,
+  "2026-06-25": 1,
   "2026-06-28": 1,
-  "2026-06-29": 4,
-  "2026-07-01": 1,
-  "2026-07-02": 2,
-  "2026-07-05": 2,
-  "2026-07-06": 2,
-  "2026-07-14": 4,
-  "2026-07-18": 4,
-  "2026-07-21": 3,
-  "2026-07-22": 3,
-  "2026-07-27": 1,
-  "2026-07-28": 2,
-  "2026-07-29": 1,
+  "2026-06-29": 1,
+  "2026-07-03": 1,
+  "2026-07-07": 1,
+  "2026-07-08": 1,
+  "2026-07-11": 1,
+  "2026-07-14": 1,
+  "2026-07-17": 1,
+  "2026-07-20": 1,
+  "2026-07-21": 1,
+  "2026-07-22": 1,
+  "2026-07-23": 1,
+  "2026-07-24": 1,
+  "2026-07-25": 1,
+  "2026-07-26": 1,
   "2026-07-30": 1,
+  "2026-07-31": 1,
+  "2026-08-01": 1,
+  "2026-08-02": 1,
+  "2026-08-05": 1,
+  "2026-08-07": 1,
+  "2026-08-08": 1,
+  "2026-08-09": 1,
+  "2026-08-11": 1,
+  "2026-08-12": 1,
+  "2026-08-13": 1,
+  "2026-08-14": 1,
+  "2026-08-15": 1,
+  "2026-08-16": 1,
+  "2026-08-17": 1,
+  "2026-08-18": 1,
+  "2026-08-25": 1,
+  "2026-08-26": 1,
+  "2026-08-27": 1,
+  "2026-08-28": 1,
+  "2026-08-29": 1,
+  "2026-08-31": 1,
+  "2026-09-01": 1,
+  "2026-09-02": 1,
+  "2026-09-03": 1,
+  "2026-09-04": 1,
+  "2026-09-05": 1,
+  "2026-09-07": 1,
+  "2026-09-08": 1,
+  "2026-09-18": 1,
+  "2026-09-28": 1,
+  "2026-09-29": 3,
+  "2026-09-30": 1,
+  "2026-10-01": 1,
+  "2026-10-02": 1,
+  "2026-10-03": 1,
+  "2026-10-06": 1,
+  "2026-10-07": 1,
+  "2026-10-08": 1,
+  "2026-10-10": 1,
+  "2026-10-12": 1,
+  "2026-10-13": 1,
+  "2026-10-14": 1,
+  "2026-10-15": 1,
+  "2026-10-16": 1,
+  "2026-10-19": 1,
+  "2026-11-03": 1,
+  "2026-11-04": 2,
+  "2026-11-05": 1,
+  "2026-11-06": 1,
+  "2026-11-07": 1,
+  "2026-11-08": 1,
+  "2026-11-09": 4,
+  "2026-11-15": 1,
+  "2026-11-16": 1,
+  "2026-11-18": 1,
+  "2026-11-19": 1,
+  "2026-11-20": 1,
+  "2026-11-21": 1,
+  "2026-11-24": 1,
+  "2026-11-25": 1,
+  "2026-11-26": 2,
+  "2026-11-27": 2,
 };
 
 /** Total contribution count shown under the grid — manually counted from the
@@ -93,9 +161,7 @@ const GITHUB_ACTIVITY: Record<string, number> = {
  *  0–4 level buckets here, which only approximate color intensity, not real
  *  per-day counts. Missing "source-year" combos just omit the count rather
  *  than show a made-up number. */
-const CONTRIBUTION_TOTALS: Partial<Record<string, number>> = {
-  "github-2026": 301,
-};
+const CONTRIBUTION_TOTALS: Partial<Record<string, number>> = {};
 
 /** Activity level (0–4) for a given day. GitHub uses the real data above; Claude Code
  *  still uses seeded demo data since there's no real activity source for it yet. */
@@ -114,6 +180,8 @@ function demoLevel(date: Date, source: Source): number {
   return 4;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 interface DayCell {
   date: Date;
   inYear: boolean;
@@ -121,22 +189,20 @@ interface DayCell {
 
 /** Builds a GitHub-style week grid for `year`: columns are weeks (Sun–Sat rows), padded
  *  with the leading/trailing days needed to complete the first and last week. */
-function buildWeeks(year: number): DayCell[][] {
-  const jan1 = new Date(Date.UTC(year, 0, 1));
-  const start = new Date(jan1);
-  start.setUTCDate(jan1.getUTCDate() - jan1.getUTCDay());
+function buildWeeks(year: Period): DayCell[][] {
+  const from = Date.UTC(year, 0, 1);
+  const to = Date.UTC(year, 11, 31);
 
   const weeks: DayCell[][] = [];
-  const cursor = new Date(start);
-
-  while (true) {
+  const cursor = new Date(from - new Date(from).getUTCDay() * DAY_MS);
+  while (cursor.getTime() <= to) {
     const week: DayCell[] = [];
     for (let d = 0; d < 7; d++) {
-      week.push({ date: new Date(cursor), inYear: cursor.getUTCFullYear() === year });
+      const t = cursor.getTime();
+      week.push({ date: new Date(cursor), inYear: t >= from && t <= to });
       cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
     weeks.push(week);
-    if (cursor.getUTCFullYear() > year) break;
   }
   return weeks;
 }
@@ -176,12 +242,22 @@ interface ActivityHeatmapProps {
 
 export default function ActivityHeatmap({ background = "solid" }: ActivityHeatmapProps) {
   const [source, setSource] = useState<Source>("github");
-  const [year, setYear] = useState<(typeof YEARS)[number]>(2026);
+  const [period, setPeriod] = useState<Period>(2026);
 
-  const weeks = useMemo(() => buildWeeks(year), [year]);
+  const weeks = useMemo(() => buildWeeks(period), [period]);
   const monthLabels = useMemo(() => monthLabelsForWeeks(weeks), [weeks]);
   const levelColors = LEVEL_COLORS[source];
-  const total = CONTRIBUTION_TOTALS[`${source}-${year}`];
+  const total = CONTRIBUTION_TOTALS[`${source}-${period}`];
+  const periodLabel = String(period);
+
+  // The grid is wider than its card at most widths and scrolls sideways.
+  // Start scrolled to the right end, like GitHub does, so the most recent
+  // (and busiest) weeks are what's visible first.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [period]);
 
   return (
     <div
@@ -242,11 +318,11 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
           <div className="relative">
             <select
               id="activity-year"
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value) as (typeof YEARS)[number])}
+              value={period}
+              onChange={(e) => setPeriod(Number(e.target.value) as Period)}
               className="cursor-pointer appearance-none rounded-lg border border-border bg-white py-2 pr-8 pl-3 font-source-sans-pro text-sm text-fg"
             >
-              {YEARS.map((y) => (
+              {[...YEARS].reverse().map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
@@ -269,7 +345,7 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
          activity isn't wired up yet, but the level→color mapping matches GitHub's own.
          Same grid at every viewport size; on narrow screens it just scrolls
          horizontally rather than reflowing into a different layout. */}
-      <div className="scrollbar-hide overflow-x-auto">
+      <div ref={scrollRef} className="scrollbar-hide overflow-x-auto">
         <div className="flex min-w-max font-source-sans-pro text-xs text-fg-secondary">
           <div className="mr-2 flex shrink-0 flex-col">
             <div className="mb-2 h-[15px]" />
@@ -313,8 +389,10 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 font-source-sans-pro text-caption text-fg-secondary">
         <p>
-          {total !== undefined ? `${total} contributions in ${year}` : `Contributions in ${year}`} (Data updates
-          manually, not live.)
+          {total !== undefined
+            ? `${total.toLocaleString("en-US")} contributions in ${periodLabel}`
+            : `Contributions in ${periodLabel}`}{" "}
+          (Data updates manually, not live.)
         </p>
         <div className="flex items-center gap-1.5">
           <span>less</span>

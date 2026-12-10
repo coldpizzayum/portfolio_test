@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import Image from "next/image";
 import Button from "@/components/Button";
 import GlassCard from "@/components/GlassCard";
 import ActivityHeatmap from "@/components/ActivityHeatmap";
-import { renderInline } from "@/components/renderInline";
+import HeroDomainWord from "@/components/HeroDomainWord";
 
 const GITHUB_URL = "https://github.com/coldpizzayum";
 
@@ -10,15 +10,33 @@ const GITHUB_URL = "https://github.com/coldpizzayum";
 // request, referenced from audienceful.com's section headings). Sized in
 // em so it tracks the fluid text-h2 size; aria-hidden since the word next
 // to it already says the same thing.
-function InlineIcon({ children, className }: { children: ReactNode; className: string }) {
+/** Hand-drawn sticker shown inline before a headline word; decorative
+ *  (the word next to it carries the meaning). em-sized so it follows the
+ *  fluid text-h2 size. */
+function InlineSticker({ src, tilt }: { src: string; tilt: "left" | "right" }) {
   return (
-    <span
+    <Image
+      src={src}
+      alt=""
       aria-hidden="true"
-      className={`mr-[0.18em] inline-flex h-[0.8em] w-[0.8em] items-center justify-center rounded-[0.24em] border align-[0.05em] ${className}`}
-    >
-      <svg viewBox="0 0 24 24" fill="currentColor" className="h-[68%] w-[68%]">
+      width={240}
+      height={240}
+      className={`mr-[0.12em] inline-block h-[1em] w-auto align-[-0.12em] transition-[rotate] duration-300 motion-reduce:transition-none ${
+        tilt === "left" ? "group-hover:-rotate-8" : "group-hover:rotate-8"
+      }`}
+    />
+  );
+}
+
+/** Headline word with its sticker: same cta-text underline and hover color
+ *  as the Hero's HeroPreviewWord, and the sticker tilts a little on hover. */
+function StickerWord({ src, tilt, children }: { src: string; tilt: "left" | "right"; children: string }) {
+  return (
+    <span className="group whitespace-nowrap">
+      <InlineSticker src={src} tilt={tilt} />
+      <span className="underline decoration-cta-text decoration-[0.07em] underline-offset-[0.12em] transition-colors group-hover:text-cta-text">
         {children}
-      </svg>
+      </span>
     </span>
   );
 }
@@ -31,26 +49,26 @@ export default function AiProjectsSection() {
           <div className="max-w-[480px] shrink-0">
             <h2 className="mb-heading-gap-h2 text-h2 tracking-[-0.03em] text-fg">
               Build for both{" "}
-              <span className="whitespace-nowrap">
-                <InlineIcon className="border-card-jade bg-card-jade/25 text-cta-text">
-                  <circle cx="12" cy="7.5" r="4.5" />
-                  <path d="M12 13.5c-5 0-8.5 3-8.5 8h17c0-5-3.5-8-8.5-8Z" />
-                </InlineIcon>
+              <StickerWord src="/images/stickers/human.png" tilt="left">
                 humans
-              </span>{" "}
+              </StickerWord>{" "}
               and{" "}
-              <span className="whitespace-nowrap">
-                <InlineIcon className="border-card-salmon bg-card-salmon/25 text-card-salmon-text">
-                  <path d="M12 2c.6 4.9 2.6 7.4 10 10-7.4 2.6-9.4 5.1-10 10-.6-4.9-2.6-7.4-10-10 7.4-2.6 9.4-5.1 10-10Z" />
-                </InlineIcon>
+              <StickerWord src="/images/stickers/ai-agent.png" tilt="right">
                 AI agents
-              </span>
+              </StickerWord>
             </h2>
             <p className="mb-8 text-body-sm text-fg">
               I design and build end-to-end products, creating systems that both humans and AI agents can understand and
               work with.
               <br />
-              {renderInline("Recently, I won **Best Use of AskNews API** at the Berlin AI Builders Hackathon.")}
+              Recently, I won{" "}
+              <HeroDomainWord
+                images={[{ src: "/images/hackathon/berlin-ai-builders.jpg", alt: "" }]}
+                className="font-bold"
+              >
+                Best Use of AskNews API
+              </HeroDomainWord>{" "}
+              at the Berlin AI Builders Hackathon.
             </p>
 
             <div className="flex flex-wrap items-center gap-3">

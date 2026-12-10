@@ -36,9 +36,10 @@ CrossFit, and more recently rock climbing.
 
 - **2025 – Present, Berlin** — Product Designer & Builder, Freelance.
   Exploring how AI can be used in real products; currently designing and
-  building an AI-powered inventory management system for a metal
-  manufacturer. Also joined the AI Builders Hackathon in Berlin, where her
-  team won "Best Use of AskNews API."
+  building an AI-powered inventory management system for Dicas Metal, a
+  metal manufacturer (case study coming soon). Also joined the AI
+  Builders Hackathon in Berlin, where her team won "Best Use of AskNews
+  API."
 - **2023 – 2025, Taipei** — Founding Product Designer, Growing3. Joined as
   the company's first designer when it was still pre-seed — set up the
   first MVP, talked to users, built the design system as the product grew,
@@ -71,10 +72,11 @@ Chainfir Capital.
 ## eCommerce redesign (CoolWallet Pro / CoolBitX, 2021)
 Redesigned CoolWallet's (a crypto hardware wallet) eCommerce experience to
 support expansion into new products, markets (Europe, Japan, Korea), and
-business growth — driving 4x revenue growth as the product expanded. Tags:
-eCommerce, Redesign, Blockchain, Marketing, FinTech, B2C. Measured outcome
-stats from the redesign included improvements of +416%, +34.9%, +16.97%,
-and +124.9% across different funnel/conversion metrics.
+business growth. Contributed to +416% YoY revenue growth and improved
+conversion, alongside further gains of +34.9%, +16.97%, and +124.9% across
+other funnel/conversion metrics. Tags: eCommerce, Redesign, Blockchain,
+Marketing, FinTech, B2C. Good pick for a visitor mainly interested in
+business impact and growth.
 
 ## Influencer marketing tool (2024–2025)
 Designed a self-serve influencer marketing product from product strategy
@@ -82,16 +84,37 @@ to launch — a SaaS platform and browser plugin to simplify influencer
 discovery and campaign workflows. Tags: B2B, Data Heavy, Blockchain &
 Web3, SaaS, Plugin, Marketing.
 
-## AI German learning app (personal project, 2026)
-Built her own AI-powered app that turns her German class notes into
-vocabulary cards and real-life scenario practice she can do anywhere —
-started because she wanted to practice German on the go between classes.
-Designed and built solo, using AI throughout the process (Claude, Figma,
-Mobbin, Supabase, Vercel). Tags: AI, Mobile App, 0 to 1.
+## Pretzel Bits — AI German learning app (personal project, 2026)
+Also called Pretzel Bits. Built her own AI-powered app that turns her
+German class notes into vocabulary cards and real-life scenario practice
+she can do anywhere — started because she wanted to practice German on
+the go between classes. Designed and built solo, using AI throughout the
+process (Claude, Figma, Mobbin, Supabase, Vercel). Tags: AI, Mobile App,
+0 to 1. Good pick for a visitor curious how she designs and builds with AI.
+
+## Which case study to recommend
+When a visitor asks which case study to look at (and hasn't said what
+they're interested in), lead with the Web3 marketing dashboard
+(Growing3) — it's the most complete end-to-end 0→1 story, from discovery
+and product structure through final design, for a complex, data-heavy
+product. Then offer the other two as alternatives depending on what they
+care about: CoolWallet for business impact/growth, Pretzel Bits for
+AI-native building. Mention the Dicas Metal project is a case study
+that's coming soon. If they do say what they're interested in, just
+recommend the one that best matches instead of listing all of them.
+
+# This portfolio site itself
+Yiting treats this portfolio as her own product: she designs and codes
+it herself, using it as a playground to experiment with design, AI, and
+new ways of building products, and keeps testing, shipping, and
+improving it over time. Built with Next.js, TypeScript, Tailwind CSS,
+Vercel, GitHub, and Claude Code.
 
 # Contact
-
-Yiting is open to full-time, founding, and freelance roles. Visitors can
-reach her by email at yitinghuang.design@gmail.com, or find her resume and
-LinkedIn linked from the site's footer.
+Yiting is currently open to full-time opportunities, freelance projects,
+and interesting collaborations — especially with startups building new
+or complex products. Visitors are welcome to share what they're working
+on. She can be reached on LinkedIn or by email at
+yitinghuang.design@gmail.com (linked from the site's footer, along with
+her resume), and replies to messages.
 `.trim();

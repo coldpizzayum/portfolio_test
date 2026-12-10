@@ -5,6 +5,7 @@ import Image from "next/image";
 import { caseStudies, type WorkItem } from "@/data/caseStudies";
 import Button from "./Button";
 import TagChip from "./TagChip";
+import WorkBadge from "./WorkBadge";
 import { renderInline } from "./renderInline";
 import { RevealItem } from "./Reveal";
 import { trackEvent } from "@/lib/analytics";
@@ -52,6 +53,9 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
         sizes="(min-width: 768px) 45vw, 100vw"
         className="object-cover"
       />
+      {/* object-contain, not object-cover: the whole recording stays in
+          view (cover cropped its sides off). The video has its own white
+          bg, so its letterbox space hides the static image (on request). */}
       {overviewVideo && (
         <video
           ref={videoRef}
@@ -61,7 +65,7 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
           loop
           playsInline
           preload="metadata"
-          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className={`absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-white`}
         />
       )}
     </div>
@@ -86,6 +90,7 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
           this gap also spans) — structured this way (one shared gap, not
           per-child margins) after benshih.design's card layout. */}
       <div className="flex min-h-[320px] flex-col gap-3">
+        {item.badge && <WorkBadge>{item.badge}</WorkBadge>}
         <h3 className="text-h3 tracking-[-0.02em] text-fg">
           {renderInline(item.title)}
         </h3>
@@ -112,8 +117,9 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
           Read case study
         </Button>
       ) : (
-        <Button as="span" className="mt-auto">
-          Read case study
+        // No case study page yet (e.g. Dicas Inventory) — a non-link pill.
+        <Button as="span" variant="third" className="mt-auto">
+          Coming soon
         </Button>
       )}
     </div>

@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { useHoverConfetti } from "@/lib/useHoverConfetti";
 
 export interface HeroPreviewImage {
   src: string;
@@ -75,7 +78,7 @@ export function PreviewFan({
 /**
  * Underlined headline word that fans out a small stack of preview images
  * on hover; the underline is always cta-text, and the word itself turns
- * cta-text while hovered. Pure CSS (group-hover), so it stays a server component; the
+ * cta-text while hovered. Card motion is pure CSS (group-hover); the
  * cards are decorative (aria-hidden) and hover-only — Tailwind's hover
  * variants already skip touch-only devices.
  *
@@ -86,6 +89,10 @@ export function PreviewFan({
  * bg-colored halo (::before) behind it, so cards that rise past the
  * underline read as coming out from *behind* the word. The card layer
  * is PreviewFan above.
+ *
+ * Hover also fires the same small confetti burst as the Hero photo, at
+ * the moment the cards start sliding out (0ms delay). That's the only
+ * reason this is a client component; the fan itself is still CSS.
  */
 export default function HeroPreviewWord({
   children,
@@ -96,8 +103,13 @@ export default function HeroPreviewWord({
   images: HeroPreviewImage[];
   className?: string;
 }) {
+  const confetti = useHoverConfetti<HTMLSpanElement>({ delay: 0, zIndex: 50 });
+
   return (
-    <span className={cn("group relative inline-block cursor-pointer whitespace-nowrap hover:z-10", className)}>
+    <span
+      className={cn("group relative inline-block cursor-pointer whitespace-nowrap hover:z-10", className)}
+      {...confetti}
+    >
       <PreviewFan images={images} />
       <span className="relative z-[2] underline decoration-cta-text transition-colors group-hover:text-cta-text decoration-[0.07em] underline-offset-[0.12em] before:absolute before:inset-[0_-0.18em] before:-z-10 before:bg-gradient-to-b before:from-transparent before:via-bg before:to-transparent before:opacity-0 before:transition-opacity group-hover:before:opacity-100">
         {children}

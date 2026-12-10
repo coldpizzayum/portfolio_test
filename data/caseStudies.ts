@@ -12,12 +12,26 @@ export interface WorkItem {
    *  array) — for a case study that should stay reachable, just not
    *  featured on the homepage. */
   hideFromHome?: boolean;
+  /** Optional small label shown above the card's content (e.g. "AI |
+   *  Development"). Rendered by WorkCard and WorkImageCard. */
+  badge?: string;
 }
 
 // Order matters: paired positionally (not by id) with WorkIndexRail's
 // RAIL_LABELS array in components/WorkIndexRail.tsx. Keep both arrays in
 // the same order — reordering one without the other mismatches every pill.
 export const workItems: WorkItem[] = [
+  {
+    // No caseStudySlug yet: the case study page isn't written, so the card
+    // shows a "Coming soon" pill instead of "Read case study".
+    slug: "dicas-inventory",
+    title: "Dicas: building an AI-powered operations system, solo",
+    description:
+      "Turned a metal manufacturer's spreadsheets into one digital operations system, shipped solo from data model to deploy. It tracks every component through outside suppliers, and AI checks catch data errors before they spread. TypeScript, React, Python, SQL.",
+    tags: ["B2B", "AI", "Product Builder", "TypeScript", "Python"],
+    image: "/images/Dicas/dicas-inventory.png",
+    badge: "AI | Development",
+  },
   {
     slug: "web3-wallet-defi-dashboard",
     title: "Building a Web3 marketing dashboard from 0 to 1",

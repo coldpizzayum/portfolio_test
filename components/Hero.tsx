@@ -5,9 +5,9 @@ import { Palette, Hammer, Megaphone } from "lucide-react";
 import Button from "./Button";
 import GlassCard from "./GlassCard";
 import HeroVideoCard from "./HeroVideoCard";
+import HeroPhoto from "./HeroPhoto";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
 import HeroDomainWord from "./HeroDomainWord";
-import { HoverNote } from "./CursorLabel";
 import { workItems } from "@/data/caseStudies";
 import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 
@@ -220,7 +220,7 @@ const HEADLINE_PREVIEWS: Record<"designer" | "builder", HeroPreviewImage[]> = {
 
 // Photos that pop out from behind the hero photo frame on hover — reused
 // from OutsideWork's grid. x/y are offsets of each card's center from the
-// frame's center; the frame is 260px square at md+. They fan out to the
+// frame's center; the frame is 300px square at md+. They fan out to the
 // left/top-left: straight up gets clipped by GlassCard's overflow-hidden
 // top edge, and the top-right corner is taken by the Berlin sticker.
 const PHOTO_POPS: { src: string; x: string; y: string; r: string }[] = [
@@ -257,8 +257,11 @@ const domainLinks = HERO_DOMAINS.map((domain) => {
 });
 
 export default function Hero() {
+  // No bottom padding on the section: the next section's own py-section
+  // top padding is then the whole Hero → AI gap — half the usual
+  // section-to-section gap (bottom + top padding), on request.
   return (
-    <section id="hero" className="px-shell pt-hero-top pb-section md:px-shell-lg md:pt-hero-top-lg md:pb-section-lg">
+    <section id="hero" className="px-shell pt-hero-top md:px-shell-lg md:pt-hero-top-lg">
       {/* overflow-visible: the Berlin sticker's emoji sits above the photo
           frame, close enough to the card's top edge that overflow-hidden
           clips it. */}
@@ -269,8 +272,8 @@ export default function Hero() {
               lightbox), now in HeroVideoCard's tilted white "polaroid"
               frame with two stickers on its corners. Stacked on mobile
               (photo first), side by side from md+. */}
-          <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-8">
-            <div className="group/photo relative hover:z-10 mt-9 ml-2 shrink-0 md:mt-0 md:ml-0">
+          <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-16">
+            <HeroPhoto>
               {/* Pop-out photos (on request, referenced from maggie-app.com's
                   "our story" card stack): tucked behind the frame at rest,
                   they spring up and out from behind it while the photo
@@ -291,7 +294,7 @@ export default function Hero() {
               </div>
               <HeroVideoCard bg="bg-card-photo" rotation={0} shape="polaroid" />
               <HeroSticker label="Based in Berlin" emoji="🥙" emojiSide="start" className="-top-4 -right-10 rotate-[18deg]" />
-            </div>
+            </HeroPhoto>
 
             <div className="max-w-full md:flex-1">
               {/* relative wrapper around the h1 itself (not a separate empty
@@ -324,13 +327,14 @@ export default function Hero() {
                   </Fragment>
                 ))}
                 . Now building{" "}
-                <HoverNote
-                  note="Live demo"
+                <HeroDomainWord
                   href="https://inventory-os-demo-tau.vercel.app/p/parts/c13d56e2-4fac-41e5-964a-3f24a8b3e02e"
-                  className="font-bold underline underline-offset-2"
+                  titles={["Live demo"]}
+                  images={[{ src: "/images/Dicas/dicas-inventory.png", alt: "" }]}
+                  className="font-bold"
                 >
                   Dicas Inventory.
-                </HoverNote>
+                </HeroDomainWord>
               </p>
             </div>
           </div>
