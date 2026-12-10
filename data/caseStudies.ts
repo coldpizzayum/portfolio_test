@@ -12,12 +12,26 @@ export interface WorkItem {
    *  array) — for a case study that should stay reachable, just not
    *  featured on the homepage. */
   hideFromHome?: boolean;
+  /** Optional small label shown above the card's content (e.g. "AI |
+   *  Development"). Rendered by WorkCard and WorkImageCard. */
+  badge?: string;
 }
 
 // Order matters: paired positionally (not by id) with WorkIndexRail's
 // RAIL_LABELS array in components/WorkIndexRail.tsx. Keep both arrays in
 // the same order — reordering one without the other mismatches every pill.
 export const workItems: WorkItem[] = [
+  {
+    // No caseStudySlug yet: the case study page isn't written, so the card
+    // shows a "Coming soon" pill instead of "Read case study".
+    slug: "dicas-inventory",
+    title: "Dicas: building an AI-powered operations system, solo",
+    description:
+      "Turned a metal manufacturer's spreadsheets into one digital operations system, shipped solo from data model to deploy. It tracks every component through outside suppliers, and AI checks catch data errors before they spread. TypeScript, React, Python, SQL.",
+    tags: ["B2B", "AI", "Product Builder", "TypeScript", "Python"],
+    image: "/images/Dicas/dicas-inventory.png",
+    badge: "AI | Development",
+  },
   {
     slug: "web3-wallet-defi-dashboard",
     title: "Building a Web3 marketing dashboard from 0 to 1",
@@ -44,16 +58,6 @@ export const workItems: WorkItem[] = [
     tags: ["B2B", "Data Heavy", "Blockchain & Web3"],
     image: "/images/Influencer Marketing/Influencer Matcher.png",
     caseStudySlug: "influencer-marketing-tool",
-  },
-  {
-    slug: "german-learning-ai-app",
-    title: "Building my own AI-powered German learning app",
-    description:
-      "Designed and built a mobile app that turns my German class notes into vocabulary cards and real-life scenario practice.",
-    tags: ["AI"],
-    image: "/images/German/Slide.png",
-    caseStudySlug: "german-learning-app",
-    hideFromHome: true,
   },
 ];
 
@@ -216,8 +220,9 @@ export interface CaseStudy {
    *  at the card's bottom, if there are no impact stats) — on request,
    *  referenced from benshih.design's ai-translation-review page. Only
    *  renders when `meta` is also set (it lives inside the #overview
-   *  card, which itself only exists then). */
-  overviewVideo?: { src: string; alt: string };
+   *  card, which itself only exists then). `note`, if set, shows as a
+   *  cursor-following label while the video is hovered (see CursorNote). */
+  overviewVideo?: { src: string; alt: string; note?: string };
   /** A live, embeddable web app — makes the hero image clickable (hover
    *  shows a cursor-following "Try the live demo" label, click opens the app
    *  in a phone-sized lightbox; see LiveDemoHero). */
@@ -249,6 +254,7 @@ export const caseStudies: CaseStudy[] = [
     overviewVideo: {
       src: "/videos/web3/wallet-selector.mp4",
       alt: "Wallet Selector walkthrough",
+      note: "The original app is no longer live. This demo was rebuilt with vibe coding.",
     },
     impactStats: [
       {
@@ -1091,181 +1097,6 @@ export const caseStudies: CaseStudy[] = [
             alt: "GA4 funnel analysis from landing page to checkout",
             width: 2298,
             height: 1174,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    slug: "german-learning-app",
-    title: "AI German learning app",
-    year: "2026",
-    subtitle:
-      "Built an AI-powered app that turns my German class notes into vocabulary cards and real-life scenario practice I can do anywhere.",
-    tags: ["AI", "Mobile App", "0 to 1"],
-    heroImage: "/images/German/Slide.png",
-    liveDemo: {
-      src: "https://pretzel-bits.vercel.app/demo",
-      title: "AI German learning app live demo",
-    },
-    meta: {
-      role: "Designed, built, and shipped this app.",
-      team: [{ initials: "YH", label: "Me (solo)" }],
-      timeline: "2026",
-      tools: "Claude, Figma, Mobbin, Paper, VS Code, ChatGPT, Supabase, Vercel, GitHub",
-    },
-    sections: [
-      {
-        id: "goal",
-        navLabel: "Goal",
-        heading: "I want to speak German confidently in daily scenarios by the end of 2026",
-        blocks: [
-          {
-            type: "paragraph",
-            text: "I started German classes to learn with a community and stay motivated. But most of my learning stayed inside the classroom. I wanted an easy way to practice what I learned on the go, even while waiting for a delayed train in Berlin.",
-          },
-        ],
-      },
-      {
-        id: "product-overview",
-        navLabel: "Features",
-        // hideHeading: true — no visible <h2> for this section (removed on
-        // request); heading text still set since it's the only thing the
-        // TOC's section-jump target has to refer to if something else ever
-        // reads it (e.g. an aria-label), not because it renders anywhere.
-        heading: "Product overview",
-        hideHeading: true,
-        blocks: [
-          {
-            type: "featureShowcase",
-            items: [
-              {
-                video: "/videos/german-app/organize-notes.mp4",
-                accent: "sky",
-                title: "Organize notes with AI",
-                description: "Turn messy German notes, translations, and new vocabulary into structured learning cards.",
-              },
-              {
-                video: "/videos/german-app/browse-scenarios.mp4",
-                accent: "mint",
-                title: "Browse by real-life scenarios",
-                description: "Explore content by situations like cafés, supermarkets, and public transport.",
-              },
-              {
-                video: "/videos/german-app/practice.mp4",
-                accent: "salmon",
-                title: "Practice what I learned",
-                description: "Practice vocabulary, grammar, speaking, and listening based on my notes and real-life scenarios.",
-              },
-            ],
-          },
-          {
-            type: "embed",
-            src: "https://pretzel-bits.vercel.app/demo",
-            title: "AI German learning app live demo",
-            device: "phone",
-          },
-        ],
-      },
-      {
-        id: "build-process",
-        navLabel: "Process",
-        heading: "Build Process",
-        blocks: [
-          { type: "heading", level: 3, text: "1. Frame the problem: I want to practice German on the go" },
-          {
-            type: "paragraph",
-            text: "I asked AI to interview me about how I study German, my learning goals, and where I struggle.",
-          },
-          {
-            type: "paragraph",
-            text: "This helped me narrow the first version down to two jobs:",
-          },
-          {
-            type: "bulletList",
-            items: [
-              "**Turn class notes into reusable vocabulary and sentence cards.**",
-              "**Practice what I learned** so I can remember words and use sentences more naturally.",
-            ],
-          },
-          {
-            type: "paragraph",
-            text: "The goal was not to build a full language learning platform. It was to solve the small problem I had every week after class.",
-          },
-          { type: "heading", level: 3, text: "2. Explore common mobile patterns with Mobbin MCP" },
-          {
-            type: "image",
-            src: "/images/German/mobbin-exploration.png",
-            alt: "Tools used to explore and refine the design — Mobbin, Figma, Claude, and Paper for exploring, then VS Code, Figma, Claude, Paper, and ChatGPT for refining",
-            width: 3850,
-            height: 1600,
-          },
-          {
-            type: "paragraph",
-            text: "I connected Mobbin MCP and used Claude to explore common patterns for saving, browsing, and reviewing content. This gave me several options to compare before choosing a structure.",
-          },
-          { type: "heading", level: 3, text: "3. Iterate with AI to build the first interactive prototype" },
-          {
-            type: "paragraph",
-            text: "Once the main jobs were clear, I mapped the app by hand.",
-          },
-          {
-            type: "paragraph",
-            text: "The first version focused on four areas:",
-          },
-          {
-            type: "bulletList",
-            items: [
-              "**Home**: see saved material and learning groups.",
-              "**Add**: turn class notes into vocabulary and sentences.",
-              "**Cards**: browse saved vocabulary and sentences.",
-              "**Practice**: review cards and mark what I remember and what needs more practice.",
-            ],
-          },
-          {
-            type: "image",
-            src: "/images/German/paper-sketch.jpeg",
-            alt: "Hand-drawn sketch mapping the app's four main areas: Home, Add, Cards, and Practice",
-            width: 3788,
-            height: 2525,
-          },
-          {
-            type: "paragraph",
-            text: "Claude Code turned my paper sketch into screens and added some interactions I had missed.",
-          },
-          {
-            type: "paragraph",
-            text: "After a few iterations with Claude and Figma, I reached the final design.",
-          },
-          { type: "heading", level: 3, text: "4. Building the real product was the easiest part" },
-          {
-            type: "paragraph",
-            text: "Once the structure and interactions were clear, I used Supabase, Vercel, and GitHub to turn the prototype into a working product.",
-          },
-          {
-            type: "paragraph",
-            text: "Surprisingly, implementation was the easiest part. Most of the hard work happened earlier: understanding the problem and deciding what to build.",
-          },
-        ],
-      },
-      {
-        id: "takeaways",
-        navLabel: "Takeaways",
-        heading: "Takeaways",
-        blocks: [
-          {
-            type: "cardList",
-            items: [
-              {
-                title: "AI helped me fill a gap in my German learning",
-                description: "I used AI to turn what I learned in class into something I could easily practice in daily life.",
-              },
-              {
-                title: "Building a reusable AI design workflow",
-                description:
-                  "I reused the Design Skills I had created while building my portfolio website and tested them on a different product. Each iteration helped me refine how I work with AI across projects.",
-              },
-            ],
           },
         ],
       },

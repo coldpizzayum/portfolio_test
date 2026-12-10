@@ -15,7 +15,11 @@
 
 const ONE_MINUTE_MS = 60_000;
 const REQUESTS_PER_WINDOW = 5;
-const MAX_TURNS_PER_SESSION = 20;
+// The single adjustable turn cap for the whole feature — ChatWidget.tsx
+// declares its own copy of the same name/value (see that file's comment for
+// why it's not a shared import); keep both in sync by hand when changing
+// this number.
+const MAX_TURNS_PER_SESSION = 10;
 
 // Sessions idle longer than this are swept out on the next check —
 // without this the Map only ever grows for the life of the server

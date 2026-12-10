@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
+import ChatAvatarIcon from "./ChatAvatarIcon";
+import { CHAT_ENTRY_VISIBLE, useChatWidget } from "./ChatWidgetProvider";
 import { trackEvent } from "@/lib/analytics";
 
 interface NavLink {
@@ -142,6 +144,8 @@ function NavPills({ className, bare = false }: { className: string; bare?: boole
 }
 
 export default function Header() {
+  const { open } = useChatWidget();
+
   return (
     // pt-10 (40px) is a deliberate 2x of the shared --spacing-section token
     // (20px, pt-section) — Header has no responsive md: variant for this
@@ -184,9 +188,27 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Mobile: its own independently fixed instance, pinned to the bottom
-           of the screen (clear of the iOS home-indicator safe area). */}
-        <NavPills className="fixed bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 z-[100] flex -translate-x-1/2 items-center px-2 py-1 md:hidden" />
+        {/* Mobile: NavPills + the chat trigger avatar share one fixed
+            bottom-center row (on request, referenced from a benshih.design
+            nav-bar screenshot) — NavPills no longer self-positions here,
+            this wrapping row does, clear of the iOS home-indicator safe
+            area. Desktop keeps its own separate, unrelated instance below. */}
+        <div className="fixed bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 md:hidden">
+          <NavPills className="flex items-center px-2 py-1" />
+          {/* Opens the chat fullscreen on mobile (see ChatWidget.tsx) —
+              this button is the only way to open it on mobile now, since
+              ChatWidget's own floating trigger is desktop-only. */}
+          {CHAT_ENTRY_VISIBLE && (
+            <button
+              type="button"
+              aria-label="Chat about Yiting"
+              onClick={open}
+              className={`${PILL_SURFACE} flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden`}
+            >
+              <ChatAvatarIcon />
+            </button>
+          )}
+        </div>
 
         {/* Desktop: full-width fixed bar pinned to the very top edge (on
             request, replacing the earlier centered floating pill bar) —
@@ -209,14 +231,14 @@ export default function Header() {
 
             <div className="flex shrink-0 items-center gap-2">
               <Button
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noreferrer"
-                variant="secondary"
-                square
-                ariaLabel="LinkedIn"
-                onClick={() => trackEvent("linkedin_click", { location: "header" })}
-              >
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noreferrer"
+              variant="secondary"
+              square
+              ariaLabel="LinkedIn"
+              onClick={() => trackEvent("linkedin_click", { location: "header" })}
+            >
                 <LinkedInIcon />
               </Button>
               <Button href="/#contact" variant="secondary" onClick={() => trackEvent("contact_click", { location: "header" })}>

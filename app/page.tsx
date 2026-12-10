@@ -5,7 +5,7 @@ import WorkSection from "@/components/WorkSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 
 const DESCRIPTION =
-  "Berlin-based Product Designer with 5 years designing 0-to-1 products, design systems and user research for FinTech, B2B SaaS startups. I code and build with AI.";
+  "Berlin-based Product Designer with 6 years designing 0-to-1 products, design systems and user research for FinTech, B2B SaaS startups. I code and build with AI.";
 
 export const metadata: Metadata = {
   description: DESCRIPTION,

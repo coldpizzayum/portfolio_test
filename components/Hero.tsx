@@ -5,8 +5,9 @@ import { Palette, Hammer, Megaphone } from "lucide-react";
 import Button from "./Button";
 import GlassCard from "./GlassCard";
 import HeroVideoCard from "./HeroVideoCard";
+import HeroPhoto from "./HeroPhoto";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
-import HeroDomainWord, { HoverNote } from "./HeroDomainWord";
+import HeroDomainWord from "./HeroDomainWord";
 import { workItems } from "@/data/caseStudies";
 import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 
@@ -98,9 +99,8 @@ function SketchNote({ text, className }: { text: string; className: string }) {
 }
 
 // Sticker-style label pinned to the hero photo's frame (on request,
-// referenced from a mockup: "Based in Berlin" + döner, "From Taiwan" +
-// bubble tea). White pill with a card-sand outline/text, the emoji
-// overlapping one end. Placement/rotation come in via className so each
+// referenced from a mockup: "Based in Berlin" + döner). Filled card-sand
+// pill with white text, the emoji overlapping one end. Placement/rotation come in via className so each
 // sticker can sit on a different corner of the frame. hover-tilt gives it
 // the same small tilt-on-hover as the photo itself (Tailwind's rotate-*
 // sets the separate `rotate` property, so it composes with hover-tilt's
@@ -118,7 +118,7 @@ function HeroSticker({
 }) {
   return (
     <span className={`hover-tilt absolute z-10 ${className}`}>
-      <span className="relative block whitespace-nowrap rounded-full border-2 border-card-sand bg-white px-4 py-1 text-body font-semibold text-card-sand shadow-float">
+      <span className="relative block whitespace-nowrap rounded-full bg-card-sand px-4 py-1 text-body font-semibold text-white shadow-float">
         {label}
       </span>
       <span
@@ -207,18 +207,14 @@ const FAN_CARDS: FanCard[] = [
 // instead), filtered rather than duplicated so copy stays single-sourced.
 const FLAT_CARDS = FAN_CARDS.filter((card) => !card.isPhoto);
 
-// Images that fan out above each underlined headline word on hover (see
-// HeroPreviewWord). Last entry is the front card.
-const HEADLINE_PREVIEWS: Record<"design" | "code" | "marketing", HeroPreviewImage[]> = {
-  design: [{ src: "/images/CoolWallet.png", alt: "CoolWallet Pro rebrand" }],
-  code: [
+// Images that fan out above the underlined headline words on hover (see
+// HeroPreviewWord) — "Designer" gets the former "design" preview,
+// "Builder" the former "code" ones. Last entry is the front card.
+const HEADLINE_PREVIEWS: Record<"designer" | "builder", HeroPreviewImage[]> = {
+  designer: [{ src: "/images/CoolWallet.png", alt: "CoolWallet Pro rebrand" }],
+  builder: [
     { src: "/images/Web3/Web3 Console.png", alt: "Web3 wallet DeFi dashboard" },
     { src: "/images/Influencer Marketing/Influencer Matcher.png", alt: "Influencer marketing management tool" },
-  ],
-  marketing: [
-    { src: "/images/CaseStudy-eCom/Marketing material/MKT Campaign material.png", alt: "Marketing campaign material" },
-    { src: "/images/CaseStudy-eCom/Marketing material/international market.png", alt: "Marketing material for international markets" },
-    { src: "/images/CaseStudy-eCom/Marketing material/zh-en.png", alt: "Marketing material localized in Chinese and English" },
   ],
 };
 
@@ -261,9 +257,15 @@ const domainLinks = HERO_DOMAINS.map((domain) => {
 });
 
 export default function Hero() {
+  // No bottom padding on the section: the next section's own py-section
+  // top padding is then the whole Hero → AI gap — half the usual
+  // section-to-section gap (bottom + top padding), on request.
   return (
-    <section id="hero" className="px-shell pt-hero-top pb-section md:px-shell-lg md:pt-hero-top-lg md:pb-section-lg">
-      <GlassCard surface="white">
+    <section id="hero" className="px-shell pt-hero-top md:px-shell-lg md:pt-hero-top-lg">
+      {/* overflow-visible: the Berlin sticker's emoji sits above the photo
+          frame, close enough to the card's top edge that overflow-hidden
+          clips it. */}
+      <GlassCard surface="white" className="overflow-visible">
         <div className="relative z-[1] flex flex-col items-start gap-0">
           {/* Headline + framed photo row (on request, from a mockup).
               Photo is still the self-intro video (hover-pause/click-
@@ -271,7 +273,7 @@ export default function Hero() {
               frame with two stickers on its corners. Stacked on mobile
               (photo first), side by side from md+. */}
           <div className="flex w-full flex-col items-start gap-12 md:flex-row-reverse md:items-center md:justify-between md:gap-16">
-            <div className="group/photo relative hover:z-10 mt-9 ml-2 shrink-0 md:mt-0 md:mr-6 md:ml-0">
+            <HeroPhoto>
               {/* Pop-out photos (on request, referenced from maggie-app.com's
                   "our story" card stack): tucked behind the frame at rest,
                   they spring up and out from behind it while the photo
@@ -292,8 +294,7 @@ export default function Hero() {
               </div>
               <HeroVideoCard bg="bg-card-photo" rotation={0} shape="polaroid" />
               <HeroSticker label="Based in Berlin" emoji="🥙" emojiSide="start" className="-top-4 -right-10 rotate-[18deg]" />
-              <HeroSticker label="From Taiwan" emoji="🧋" emojiSide="end" className="-bottom-5 right-2 -rotate-[4deg]" />
-            </div>
+            </HeroPhoto>
 
             <div className="max-w-full md:flex-1">
               {/* relative wrapper around the h1 itself (not a separate empty
@@ -303,16 +304,16 @@ export default function Hero() {
                   real rendered box, not a collapsed zero-size container. */}
               <div className="relative mb-7">
                 <h1 className="text-h1 tracking-[-0.03em] text-fg">
-                  Hi, I&apos;m Yiting. I{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.design}>design</HeroPreviewWord>,{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.code}>code</HeroPreviewWord>, and do{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.marketing}>marketing.</HeroPreviewWord>
+                  Hi, I&apos;m Yiting
+                  <br />
+                  A Product <HeroPreviewWord images={HEADLINE_PREVIEWS.designer}>Designer</HeroPreviewWord> &amp;{" "}
+                  <HeroPreviewWord images={HEADLINE_PREVIEWS.builder}>Builder</HeroPreviewWord>
                 </h1>
                 {HERO_TAGS_VISIBLE && HERO_TAGS.map((tag) => <HeroTagCard key={tag.label} {...tag} />)}
               </div>
 
               <p className="text-body text-fg">
-                5+ years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
+                6 years in startups, from pre-seed to Series B. I&apos;ve tackled challenges across{" "}
                 {domainLinks.map((domain, i) => (
                   <Fragment key={domain.label}>
                     <HeroDomainWord
@@ -325,9 +326,15 @@ export default function Hero() {
                     {i < domainLinks.length - 2 ? ", " : i === domainLinks.length - 2 ? ", and " : ""}
                   </Fragment>
                 ))}
-                . Now building <HoverNote note="Coming soon" className="font-bold underline underline-offset-2">
+                . Now building{" "}
+                <HeroDomainWord
+                  href="https://inventory-os-demo-tau.vercel.app/p/parts/c13d56e2-4fac-41e5-964a-3f24a8b3e02e"
+                  titles={["Live demo"]}
+                  images={[{ src: "/images/Dicas/dicas-inventory.png", alt: "" }]}
+                  className="font-bold"
+                >
                   Dicas Inventory.
-                </HoverNote>
+                </HeroDomainWord>
               </p>
             </div>
           </div>

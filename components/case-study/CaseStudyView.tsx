@@ -5,6 +5,7 @@ import { Reveal, RevealGroup, RevealItem } from "../Reveal";
 import CaseStudySideNav from "./CaseStudySideNav";
 import CaseStudyBlock from "./CaseStudyBlock";
 import AmbientVideoCard from "./AmbientVideoCard";
+import { CursorNote } from "../CursorLabel";
 import LiveDemoHero from "./LiveDemoHero";
 import MoreCaseStudies from "./MoreCaseStudies";
 import TagChip from "../TagChip";
@@ -100,15 +101,25 @@ export default function CaseStudyView({ caseStudy }: { caseStudy: CaseStudy }) {
                   </div>
                 </div>
 
-                {caseStudy.overviewVideo && (
-                  <AmbientVideoCard
-                    src={caseStudy.overviewVideo.src}
-                    alt={caseStudy.overviewVideo.alt}
-                    className="mt-8"
-                    bg="bg"
-                    padding="x"
-                  />
-                )}
+                {caseStudy.overviewVideo &&
+                  (caseStudy.overviewVideo.note ? (
+                    <CursorNote note={caseStudy.overviewVideo.note} className="mt-8">
+                      <AmbientVideoCard
+                        src={caseStudy.overviewVideo.src}
+                        alt={caseStudy.overviewVideo.alt}
+                        bg="bg"
+                        padding="x"
+                      />
+                    </CursorNote>
+                  ) : (
+                    <AmbientVideoCard
+                      src={caseStudy.overviewVideo.src}
+                      alt={caseStudy.overviewVideo.alt}
+                      className="mt-8"
+                      bg="bg"
+                      padding="x"
+                    />
+                  ))}
 
                 {caseStudy.impactStats && (
                   <div className="mt-8 rounded-xl bg-bg p-6">
