@@ -236,22 +236,39 @@ const PHOTO_POPS: { src: string; x: string; y: string; r: string }[] = [
 // slug rather than derived from workItems.tags, since "MarTech" isn't a
 // tag and the paragraph's short labels don't match the tag names
 // ("eCom" vs "eCommerce").
-const HERO_DOMAINS: { label: string; slug: string; image: string }[] = [
-  { label: "B2B", slug: "web3-wallet-defi-dashboard", image: "/images/Web3/Web3 Console.png" },
-  { label: "FinTech", slug: "coolwallet-pro-rebrand", image: "/images/CoolWallet.png" },
+// `note` is the cursor label shown on hover (on request, a short one-line
+// summary instead of the full case study title).
+const HERO_DOMAINS: { label: string; slug: string; image: string; note: string }[] = [
+  {
+    label: "B2B",
+    slug: "web3-wallet-defi-dashboard",
+    image: "/images/Web3/Web3 Console.png",
+    note: "Blockchain Data Analytics Dashboard",
+  },
+  {
+    label: "FinTech",
+    slug: "coolwallet-pro-rebrand",
+    image: "/images/CoolWallet.png",
+    note: "Top 3 Crypto Hardware Wallet",
+  },
   {
     label: "MarTech",
     slug: "influencer-marketing-management-tool",
     image: "/images/Influencer Marketing/Influencer Matcher.png",
+    note: "Ad Targeting & Influencer Marketing",
   },
-  { label: "eCom", slug: "coolwallet-pro-rebrand", image: "/images/CaseStudy-eCom/buy with.png" },
+  {
+    label: "eCom",
+    slug: "coolwallet-pro-rebrand",
+    image: "/images/CaseStudy-eCom/buy with.png",
+    note: "Global Expansion, 4x Revenue",
+  },
 ];
 
 const domainLinks = HERO_DOMAINS.map((domain) => {
   const item = workItems.find((w) => w.slug === domain.slug);
   return {
     ...domain,
-    title: item?.title,
     href: item?.caseStudySlug ? `/case-study/${item.caseStudySlug}` : "/case-study",
   };
 });
@@ -318,7 +335,7 @@ export default function Hero() {
                   <Fragment key={domain.label}>
                     <HeroDomainWord
                       href={domain.href}
-                      titles={domain.title ? [domain.title] : []}
+                      titles={[domain.note]}
                       images={[{ src: domain.image, alt: "" }]}
                     >
                       {domain.label}
