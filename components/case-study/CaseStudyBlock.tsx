@@ -3,6 +3,7 @@ import type { CaseStudyBlock as CaseStudyBlockType } from "@/data/caseStudies";
 import Button from "../Button";
 import ImageCollage from "./ImageCollage";
 import ToggleBlock from "./ToggleBlock";
+import InfoTip from "./InfoTip";
 import SpotlightCard from "./SpotlightCard";
 import FeedbackStack from "./FeedbackStack";
 import FeatureShowcase from "./FeatureShowcase";
@@ -41,9 +42,17 @@ export default function CaseStudyBlock({ block }: { block: CaseStudyBlockType })
     case "bulletList":
       return (
         <ul className="mb-5 list-disc space-y-1.5 pl-5 text-body-sm text-fg last:mb-0">
-          {block.items.map((item, index) => (
-            <li key={index}>{renderInline(item)}</li>
-          ))}
+          {block.items.map((item, index) =>
+            typeof item === "string" ? (
+              <li key={index}>{renderInline(item)}</li>
+            ) : (
+              <li key={index}>
+                {renderInline(item.text)}
+                <InfoTip text={item.info} />
+                {item.afterInfo && renderInline(item.afterInfo)}
+              </li>
+            )
+          )}
         </ul>
       );
 
@@ -226,7 +235,17 @@ export default function CaseStudyBlock({ block }: { block: CaseStudyBlockType })
       return <ImageCollage items={block.items} />;
 
     case "toggle":
-      return <ToggleBlock id={block.id} summary={block.summary} items={block.items} text={block.text} />;
+      return (
+        <ToggleBlock
+          id={block.id}
+          summary={block.summary}
+          items={block.items}
+          text={block.text}
+          showIcon={!block.hideIcon}
+        >
+          {block.blocks?.map((child, index) => <CaseStudyBlock key={index} block={child} />)}
+        </ToggleBlock>
+      );
 
     case "spotlight":
       return (
