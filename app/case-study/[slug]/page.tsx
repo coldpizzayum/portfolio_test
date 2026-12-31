@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { caseStudies, getCaseStudy } from "@/data/caseStudies";
+import { caseStudies, getCaseStudy, isCaseStudyVisible } from "@/data/caseStudies";
 import CaseStudyView from "@/components/case-study/CaseStudyView";
 
 interface CaseStudyPageProps {
@@ -8,7 +8,7 @@ interface CaseStudyPageProps {
 }
 
 export function generateStaticParams() {
-  return caseStudies.map((caseStudy) => ({ slug: caseStudy.slug }));
+  return caseStudies.filter(isCaseStudyVisible).map((caseStudy) => ({ slug: caseStudy.slug }));
 }
 
 export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {

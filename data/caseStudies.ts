@@ -66,7 +66,12 @@ export type CaseStudyBlock =
   /** `id` is optional — set it to make the heading a jump target, which also
    *  surfaces it as a nested sub-item under its section in the side TOC. */
   | { type: "heading"; level: 3; text: string; id?: string }
-  | { type: "bulletList"; items: string[] }
+  /** An item can add an InfoTip after its text, with optional text after the
+   *  icon. */
+  | {
+      type: "bulletList";
+      items: (string | { text: string; info: string; afterInfo?: string })[];
+    }
   /** A stack of individually-boxed insight cards (bold title + description),
    *  for a short list of distinct highlights that deserve more visual weight
    *  than a plain bulletList — e.g. Outcome/impact bullets. Referenced from
@@ -78,7 +83,18 @@ export type CaseStudyBlock =
    *  to a bullet list on click. Reuses the accordion pattern already established
    *  in JourneyTimeline (chevron icon, framer-motion height animation). `id` is
    *  optional, same jump-target/TOC-sub-item behavior as the heading block. */
-  | { type: "toggle"; summary: string; items?: string[]; text?: string; id?: string }
+  | {
+      type: "toggle";
+      summary: string;
+      items?: string[];
+      text?: string;
+      /** Any other blocks, collapsed as a group — for hiding a whole
+       *  section's body behind one toggle. Use instead of items/text. */
+      blocks?: CaseStudyBlock[];
+      /** Drops the leading "i" icon from the summary row. */
+      hideIcon?: boolean;
+      id?: string;
+    }
   /** Click a label row to open a large lightbox (heading + body + a stack of
    *  images) — a visibly bigger, more prominent reveal than ToggleBlock's
    *  inline accordion, for the one spot on the site that wants that (see
@@ -223,14 +239,220 @@ export interface CaseStudy {
    *  card, which itself only exists then). `note`, if set, shows as a
    *  cursor-following label while the video is hovered (see CursorNote). */
   overviewVideo?: { src: string; alt: string; note?: string };
+  /** Hero image opens the scroll-driven iPad walkthrough
+   *  (/inventory-os/embed.html) in a fullscreen panel on click, with an
+   *  "Interactive demo" badge and a hover note (HeroWalkthroughLightbox).
+   *  Dicas only. */
+  heroWalkthrough?: boolean;
   /** A live, embeddable web app — makes the hero image clickable (hover
    *  shows a cursor-following "Try the live demo" label, click opens the app
    *  in a phone-sized lightbox; see LiveDemoHero). */
   liveDemo?: { src: string; title: string };
+  /** Unpublished: the page renders on `npm run dev` for previewing, but a
+   *  production build 404s it (see getCaseStudy / generateStaticParams)
+   *  and it never shows in other pages' "More case studies". To publish:
+   *  remove this flag, set the matching workItem's caseStudySlug, and add
+   *  the URL to app/sitemap.ts. */
+  draft?: boolean;
   sections: CaseStudySection[];
 }
 
+/** Drafts are only reachable outside production builds (local preview). */
+export const SHOW_DRAFT_CASE_STUDIES = process.env.NODE_ENV !== "production";
+
+export function isCaseStudyVisible(cs: CaseStudy): boolean {
+  return !cs.draft || SHOW_DRAFT_CASE_STUDIES;
+}
+
 export const caseStudies: CaseStudy[] = [
+  {
+    // Draft (not published): copy and images from the Notion "Dicas Case
+    // Study" page. Previews at localhost:3000/case-study/dicas only.
+    slug: "dicas",
+    draft: true,
+    heroWalkthrough: true,
+    title: "Operation System for a metal factory",
+    year: "2026",
+    subtitle: "Designed and built an inventory system for a metal manufacturer.",
+    metaDescription:
+      "Designed and built an AI-powered inventory system for a metal manufacturer, solo from user research to launch. Stock discrepancies dropped from 100+ to under 10 per month.",
+    tags: ["B2B", "AI", "Product Builder", "Manufacturing"],
+    heroImage: "/images/Dicas/dicas-demo.png",
+    meta: {
+      role: "Solo, from user research and design to development and launch.",
+      team: [{ initials: "YH", label: "Me (Product Builder)" }],
+      timeline: "2026",
+      tools: "TypeScript, React, Python, SQL",
+    },
+    impactStats: [
+      {
+        label: "100+ → under 10",
+        text: "Monthly stock discrepancies, **within 3 months**.",
+      },
+    ],
+    sections: [
+      {
+        id: "problem",
+        navLabel: "Problems",
+        heading: "Problems",
+        blocks: [
+          { type: "heading", level: 3, text: "Know-how that only lives in people's heads" },
+          {
+            type: "paragraph",
+            text: "A small manufacturer is passing its know-how down to the next generation. But most processes only live in the heads of owners and senior workers.",
+          },
+          {
+            type: "paragraph",
+            text: "My goal was not only to optimize the process, but to digitize it and document it in a structured way.",
+          },
+          { type: "heading", level: 3, text: "Two goals" },
+          {
+            type: "bulletList",
+            items: [
+              "Book stock matches the physical stocktake.",
+              "Whoever takes over can understand the process.",
+            ],
+          },
+          {
+            type: "paragraph",
+            text: "**Out of scope:** shipment delays, order management, and costing.",
+          },
+          {
+            type: "toggle",
+            summary: "How I chose where to start? Tap to read",
+            blocks: [
+              {
+                type: "paragraph",
+                text: "There were three candidate workflows to tackle:",
+              },
+              {
+                type: "bulletList",
+                items: ["Order shipment", "AI restock suggestions", "Cost management"],
+              },
+              {
+                type: "paragraph",
+                text: "Restocking and costing both need accurate stock numbers, so **inventory is the foundation**. That made it the first workflow to build.",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "research",
+        navLabel: "Research",
+        heading: "Research",
+        blocks: [
+          { type: "heading", level: 3, text: "Managers have limited digital literacy" },
+          {
+            type: "paragraph",
+            text: "and when work gets busy they sometimes enter the wrong data.",
+          },
+          { type: "heading", level: 3, text: "Different people, one stock" },
+          {
+            type: "paragraph",
+            text: "The assembler and the parts manager are different people, so assembly deductions must be visible to both, without distracting either from their main task.",
+          },
+          {
+            type: "image",
+            src: "/images/Dicas/dicas-tablet-on-floor.jpg",
+            alt: "A senior family member entering stock on an iPad at the factory",
+            width: 2000,
+            height: 1184,
+          },
+        ],
+      },
+      {
+        id: "solution",
+        navLabel: "Solutions",
+        heading: "Solutions",
+        blocks: [
+          { type: "heading", level: 3, text: "Tablet: big numbers, easy drag and drop" },
+          {
+            type: "videoFile",
+            src: "/videos/batch-journey.mp4",
+            alt: "Dragging a batch of parts from raw stock to the next production stage on the tablet",
+            autoPlay: true,
+          },
+          { type: "heading", level: 3, text: "AI checks on data input" },
+          {
+            type: "videoFile",
+            src: "/videos/ai-bot-check.mp4",
+            alt: "The AI Bot flags entries with the wrong date and suggests a fix",
+            autoPlay: true,
+          },
+          {
+            type: "paragraph",
+            text: "**AI Bot:** every change keeps an edit history, so users can always go back to check or undo an edit. The bot suggests, people decide, so they can trust it without handing over control.",
+          },
+          {
+            type: "videoFile",
+            src: "/videos/ai-bot-history.mp4",
+            alt: "The AI Bot's change history: each edit can be checked in the ledger or undone",
+            autoPlay: true,
+          },
+        ],
+      },
+      {
+        id: "impact",
+        navLabel: "Impact",
+        heading: "Impact",
+        blocks: [
+          {
+            type: "bulletList",
+            items: [
+              {
+                text: "Stock discrepancies:",
+                info: "A discrepancy is an item whose book stock did not match the physical count at stocktake.",
+                afterInfo: " **100+ per month → under 10**, within 3 months.",
+              },
+              "Moved from paper and Excel to a live system used by the factory.",
+              "Process now documented: the full production route of a pen product lives in the system, readable by whoever takes over.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "reflection",
+        navLabel: "Reflection & Next",
+        heading: "Reflection & Next",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "**Now building:** order shipment, AI restock suggestions, and cost management.",
+          },
+          {
+            type: "paragraph",
+            text: "This project shows I can take a product from research to launch alone, and use AI to extend a designer's reach into product and engineering.",
+          },
+          {
+            type: "toggle",
+            summary: "Curious how I built it with AI? Tap to read",
+            hideIcon: true,
+            blocks: [
+              {
+                type: "paragraph",
+                text: "I built a design system for AI agents to read, published on Storybook and Chromatic. It tells them which component to use when, which keeps the product cohesive and consistent.",
+              },
+              {
+                type: "image",
+                src: "/images/Dicas/dicas-color-type.png",
+                alt: "Dicas design system colors and typography",
+                width: 2400,
+                height: 1250,
+              },
+              {
+                type: "image",
+                src: "/images/Dicas/dicas-components.png",
+                alt: "Dicas design system components, including the AI Bot and its edit history",
+                width: 2400,
+                height: 1500,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   {
     slug: "web3-marketing-dashboard",
     title: "Web3 marketing dashboard",
@@ -1105,5 +1327,5 @@ export const caseStudies: CaseStudy[] = [
 ];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
-  return caseStudies.find((cs) => cs.slug === slug);
+  return caseStudies.find((cs) => cs.slug === slug && isCaseStudyVisible(cs));
 }

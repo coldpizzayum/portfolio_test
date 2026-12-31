@@ -62,6 +62,7 @@
      utilities are static per breakpoint, not continuously responsive. */
   --spacing-shell: 20px; /* section outer horizontal padding, mobile */
   --spacing-shell-lg: 40px; /* …desktop */
+  --spacing-nav: 72px; /* desktop fixed top nav height (Header) — offset for things that stick below it */
   --spacing-section: 32px; /* section outer vertical padding, mobile */
   --spacing-section-lg: 56px; /* …desktop */
   --spacing-hero-top: 48px; /* page-hero top offset (Hero/About/CaseStudyView header), mobile — rounded up from 45px to align to the 4px grid */

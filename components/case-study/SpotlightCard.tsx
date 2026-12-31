@@ -116,7 +116,7 @@ export default function SpotlightCard({
                 square
                 ariaLabel="Close"
                 onClick={() => setIsOpen(false)}
-                className="absolute top-6 right-6 bg-bg"
+                className="absolute top-6 right-6"
               >
                 <CloseIcon />
               </Button>
