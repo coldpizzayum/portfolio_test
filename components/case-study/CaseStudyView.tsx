@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { caseStudies, type CaseStudy } from "@/data/caseStudies";
 import { Reveal, RevealGroup, RevealItem } from "../Reveal";
 import CaseStudySideNav from "./CaseStudySideNav";
@@ -7,6 +8,7 @@ import CaseStudyBlock from "./CaseStudyBlock";
 import AmbientVideoCard from "./AmbientVideoCard";
 import { CursorNote } from "../CursorLabel";
 import LiveDemoHero from "./LiveDemoHero";
+import { cn } from "@/lib/utils";
 import MoreCaseStudies from "./MoreCaseStudies";
 import TagChip from "../TagChip";
 import { renderInline } from "../renderInline";
@@ -18,8 +20,71 @@ import { renderInline } from "../renderInline";
  *  `meta`/`impactStats`, not because of a style difference. */
 export default function CaseStudyView({ caseStudy }: { caseStudy: CaseStudy }) {
   const otherCaseStudies = caseStudies
-    .filter((cs) => cs.slug !== caseStudy.slug)
+    .filter((cs) => cs.slug !== caseStudy.slug && !cs.draft)
     .map((cs) => ({ slug: cs.slug, title: cs.title, description: cs.subtitle, image: cs.heroImage, tags: cs.tags }));
+
+  const renderImpactOverview = (className?: string) =>
+    caseStudy.impactStats && (
+      <div className={cn("rounded-xl bg-bg p-6", className)}>
+        {/* mb-heading-gap-h4 — was mb-5 (20px, the h3 tier's gap),
+            mismatched against this being a text-h4 heading like
+            its Overview/My role/Team siblings above. */}
+        <p className="mb-heading-gap-h4 text-h4 tracking-[-0.01em] text-fg">Impact Overview</p>
+        {/* Shared context for every stat below (e.g. a date
+            range) — shown once here instead of repeating the
+            same sentence in each card, which is what
+            impactStatsNote is for (see its doc comment in
+            data/caseStudies.ts). Only coolwallet-pro sets it;
+            web3-marketing-dashboard/influencer-marketing-tool
+            leave it unset and just rely on each stat's own
+            ImpactStat.text (rendered per-card below) instead. */}
+        {caseStudy.impactStatsNote && (
+          // text-fg (was text-fg-secondary) — matches the
+          // Overview/My role/Team paragraphs above, not a
+          // separate "muted note" treatment.
+          <p className="mb-5 text-body-sm text-fg">{renderInline(caseStudy.impactStatsNote)}</p>
+        )}
+        {/* Layout (flex-row/min-w-0/flex-1) still mirrors
+            CaseStudyBlock's statRow — see that block for the
+            min-w-0 rationale. Padding is deliberately its own
+            p-card-compact/-lg (not statRow's p-4): these two
+            cards hold different content (a label + secondary
+            description text here, vs. one big stat number
+            there) and are kept independent on purpose, not
+            synced to always match. */}
+        <RevealGroup className="my-7 flex flex-col gap-4 sm:flex-row">
+          {caseStudy.impactStats.map((stat) => (
+            <RevealItem
+              key={stat.label}
+              className="min-w-0 flex-1 rounded-lg bg-white p-card-compact md:p-card-compact-lg"
+            >
+              {/* mb-3 (12px) — this site's "value → its label
+                  caption" gap, same as CaseStudyBlock's statRow
+                  cards (see that mb-3 in CaseStudyBlock.tsx). */}
+              {stat.trend && (
+                (() => {
+                  const TrendIcon = stat.trend === "up" ? ArrowUpRight : ArrowDownRight;
+                  return <TrendIcon aria-hidden="true" className="mb-4 h-6 w-6 text-cta-text" strokeWidth={2.25} />;
+                })()
+              )}
+              {stat.eyebrow && <p className="mb-1 text-body-sm text-fg">{stat.eyebrow}</p>}
+              {stat.delta ? (
+                <p className="mb-3 flex flex-wrap items-baseline gap-x-2 text-fg" aria-label={stat.label}>
+                  <span className="text-h3 tracking-[-0.02em]">{stat.delta.from}</span>
+                  <span className="text-body-sm">{stat.delta.joiner}</span>
+                  <span className="text-h3 tracking-[-0.02em]">{stat.delta.to}</span>
+                </p>
+              ) : (
+                <p className="mb-3 text-h4 tracking-[-0.01em] text-fg">
+                  {stat.label}
+                </p>
+              )}
+              {stat.text && <p className="text-body-sm text-fg">{renderInline(stat.text)}</p>}
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </div>
+    );
 
   return (
     <>
@@ -121,52 +186,7 @@ export default function CaseStudyView({ caseStudy }: { caseStudy: CaseStudy }) {
                     />
                   ))}
 
-                {caseStudy.impactStats && (
-                  <div className="mt-8 rounded-xl bg-bg p-6">
-                    {/* mb-heading-gap-h4 — was mb-5 (20px, the h3 tier's gap),
-                        mismatched against this being a text-h4 heading like
-                        its Overview/My role/Team siblings above. */}
-                    <p className="mb-heading-gap-h4 text-h4 tracking-[-0.01em] text-fg">Impact Overview</p>
-                    {/* Shared context for every stat below (e.g. a date
-                        range) — shown once here instead of repeating the
-                        same sentence in each card, which is what
-                        impactStatsNote is for (see its doc comment in
-                        data/caseStudies.ts). Only coolwallet-pro sets it;
-                        web3-marketing-dashboard/influencer-marketing-tool
-                        leave it unset and just rely on each stat's own
-                        ImpactStat.text (rendered per-card below) instead. */}
-                    {caseStudy.impactStatsNote && (
-                      // text-fg (was text-fg-secondary) — matches the
-                      // Overview/My role/Team paragraphs above, not a
-                      // separate "muted note" treatment.
-                      <p className="mb-5 text-body-sm text-fg">{renderInline(caseStudy.impactStatsNote)}</p>
-                    )}
-                    {/* Layout (flex-row/min-w-0/flex-1) still mirrors
-                        CaseStudyBlock's statRow — see that block for the
-                        min-w-0 rationale. Padding is deliberately its own
-                        p-card-compact/-lg (not statRow's p-4): these two
-                        cards hold different content (a label + secondary
-                        description text here, vs. one big stat number
-                        there) and are kept independent on purpose, not
-                        synced to always match. */}
-                    <RevealGroup className="my-7 flex flex-col gap-4 sm:flex-row">
-                      {caseStudy.impactStats.map((stat) => (
-                        <RevealItem
-                          key={stat.label}
-                          className="min-w-0 flex-1 rounded-lg bg-white p-card-compact md:p-card-compact-lg"
-                        >
-                          {/* mb-3 (12px) — this site's "value → its label
-                              caption" gap, same as CaseStudyBlock's statRow
-                              cards (see that mb-3 in CaseStudyBlock.tsx). */}
-                          <p className="mb-3 text-h4 tracking-[-0.01em] text-fg">
-                            {stat.label}
-                          </p>
-                          {stat.text && <p className="text-body-sm text-fg">{renderInline(stat.text)}</p>}
-                        </RevealItem>
-                      ))}
-                    </RevealGroup>
-                  </div>
-                )}
+                {caseStudy.impactStats && renderImpactOverview("mt-8")}
               </div>
             )}
           </Reveal>
