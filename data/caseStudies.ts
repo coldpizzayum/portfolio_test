@@ -322,7 +322,7 @@ export const caseStudies: CaseStudy[] = [
     // Study" page. Previews at localhost:3000/case-study/dicas only.
     slug: "dicas",
     title: "Operations Management System 0-1",
-    year: "2026",
+    year: "2026 — Present",
     subtitle: "Built an Inventory & Operations System for a metal manufacturer.",
     metaDescription:
       "Designed and built an AI-powered inventory system for a metal manufacturer, solo from user research to launch. Stock discrepancies dropped from 100+ to under 10 per month.",
