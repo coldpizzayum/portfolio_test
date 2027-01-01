@@ -22,24 +22,6 @@ const LEVEL_COLORS: Record<Source, string[]> = {
   claude: ["#ebedf0", "#ffe0d6", "#ffb199", "#ff8a66", "#ff6553"],
 };
 
-/** Window for the Claude Code placeholder activity. GitHub isn't limited by it:
- *  its days are copied by hand into GITHUB_ACTIVITY (last: Dec 31, 2026). */
-const DEMO_START = Date.UTC(2025, 8, 1);
-const DEMO_END = Date.UTC(2026, 11, 4);
-
-/** Deterministic string hash so demo levels are stable across server/client renders
- *  (using Math.random() here would cause a hydration mismatch). */
-function seededRandom(seed: string): number {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) {
-    h = (Math.imul(h, 31) + seed.charCodeAt(i)) | 0;
-  }
-  h ^= h << 13;
-  h ^= h >>> 17;
-  h ^= h << 5;
-  return ((h >>> 0) % 1000) / 1000;
-}
-
 /** Contribution levels (0–4) copied from the public calendar at
  *  github.com/coldpizzayum on Jan 2, 2027, for all of 2025 and 2026. Days
  *  without activity are left out. Keyed by "YYYY-MM-DD". */
@@ -162,6 +144,98 @@ const GITHUB_ACTIVITY: Record<string, number> = {
   "2026-12-31": 1,
 };
 
+/** Approximate Claude Code activity levels (0–4), worked out on Jan 2, 2027 from
+ *  the records left on Yiting's Mac: session logs (only kept since Nov 25, 2026),
+ *  prompt history, and commits co-authored by Claude. Earlier months are
+ *  undercounted, and nothing is recorded for 2025. Keyed by "YYYY-MM-DD". */
+const CLAUDE_ACTIVITY: Record<string, number> = {
+  "2026-03-16": 2,
+  "2026-03-17": 2,
+  "2026-03-18": 3,
+  "2026-03-19": 2,
+  "2026-03-20": 3,
+  "2026-03-21": 3,
+  "2026-03-22": 1,
+  "2026-05-03": 1,
+  "2026-05-07": 1,
+  "2026-07-01": 1,
+  "2026-07-02": 2,
+  "2026-07-29": 1,
+  "2026-07-30": 2,
+  "2026-07-31": 1,
+  "2026-08-02": 1,
+  "2026-08-06": 1,
+  "2026-08-07": 2,
+  "2026-08-08": 2,
+  "2026-08-09": 2,
+  "2026-08-14": 1,
+  "2026-08-16": 1,
+  "2026-08-18": 2,
+  "2026-08-19": 1,
+  "2026-08-20": 1,
+  "2026-08-21": 1,
+  "2026-08-22": 1,
+  "2026-08-24": 1,
+  "2026-09-03": 1,
+  "2026-09-08": 2,
+  "2026-09-09": 2,
+  "2026-09-11": 3,
+  "2026-09-12": 2,
+  "2026-09-14": 3,
+  "2026-09-15": 2,
+  "2026-09-25": 1,
+  "2026-10-05": 4,
+  "2026-10-06": 4,
+  "2026-10-07": 3,
+  "2026-10-08": 4,
+  "2026-10-13": 1,
+  "2026-10-14": 2,
+  "2026-10-15": 1,
+  "2026-10-19": 4,
+  "2026-10-20": 4,
+  "2026-10-21": 4,
+  "2026-10-22": 2,
+  "2026-10-23": 1,
+  "2026-10-26": 1,
+  "2026-11-10": 1,
+  "2026-11-11": 4,
+  "2026-11-12": 4,
+  "2026-11-13": 4,
+  "2026-11-14": 4,
+  "2026-11-15": 2,
+  "2026-11-16": 4,
+  "2026-11-22": 1,
+  "2026-11-23": 3,
+  "2026-11-25": 4,
+  "2026-11-26": 2,
+  "2026-11-27": 3,
+  "2026-11-28": 1,
+  "2026-12-01": 1,
+  "2026-12-02": 4,
+  "2026-12-03": 4,
+  "2026-12-04": 4,
+  "2026-12-09": 3,
+  "2026-12-10": 3,
+  "2026-12-11": 1,
+  "2026-12-13": 2,
+  "2026-12-15": 3,
+  "2026-12-16": 2,
+  "2026-12-17": 3,
+  "2026-12-18": 4,
+  "2026-12-20": 4,
+  "2026-12-21": 4,
+  "2026-12-22": 4,
+  "2026-12-23": 2,
+  "2026-12-24": 1,
+  "2026-12-25": 1,
+  "2026-12-26": 1,
+  "2026-12-27": 2,
+  "2026-12-28": 3,
+  "2026-12-29": 4,
+  "2026-12-30": 2,
+  "2026-12-31": 3,
+};
+
 /** Total contribution count shown under the grid — manually counted from the
  *  real GitHub profile (like GITHUB_ACTIVITY above), not derived from the
  *  0–4 level buckets here, which only approximate color intensity, not real
@@ -169,21 +243,14 @@ const GITHUB_ACTIVITY: Record<string, number> = {
  *  than show a made-up number. */
 const CONTRIBUTION_TOTALS: Partial<Record<string, number>> = {};
 
-/** Activity level (0–4) for a given day. GitHub uses the real data above; Claude Code
- *  still uses seeded demo data since there's no real activity source for it yet. */
-function demoLevel(date: Date, source: Source): number {
-  const dateKey = date.toISOString().slice(0, 10);
-  if (source === "github") return GITHUB_ACTIVITY[dateKey] ?? 0;
+const ACTIVITY: Record<Source, Record<string, number>> = {
+  github: GITHUB_ACTIVITY,
+  claude: CLAUDE_ACTIVITY,
+};
 
-  const t = date.getTime();
-  if (t < DEMO_START || t > DEMO_END) return 0;
-
-  const r = seededRandom(`${source}-${dateKey}`);
-  if (r < 0.32) return 0;
-  if (r < 0.58) return 1;
-  if (r < 0.8) return 2;
-  if (r < 0.93) return 3;
-  return 4;
+/** Activity level (0–4) for a given day. */
+function activityLevel(date: Date, source: Source): number {
+  return ACTIVITY[source][date.toISOString().slice(0, 10)] ?? 0;
 }
 
 /** 15px cell + 3px gap. */
@@ -239,10 +306,6 @@ function SparkleIcon() {
     </svg>
   );
 }
-
-/** Claude Code is hidden until it has real data: its cells are random demo
- *  data. Set to true to bring the toggle back. */
-const CLAUDE_SOURCE_VISIBLE = false;
 
 const SOURCES: { key: Source; label: string; Icon: () => ReactNode }[] = [
   { key: "github", label: "GitHub", Icon: GitHubIcon },
@@ -308,44 +371,37 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
         {/* hover:text-fg (from text-fg-secondary) on these two toggle
             buttons is its own hover-color group — not the sitewide
             hover:bg-bg-alt group used by NavPills/Button third/etc. */}
-        {CLAUDE_SOURCE_VISIBLE ? (
-          <div
-            ref={toggleRef}
-            className="relative inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-white p-1">
-            {pillPosition && <SlidingPill position={pillPosition} className="bg-bg-alt" />}
-            {SOURCES.map(({ key, label, Icon }) => {
-              const isActive = source === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  data-pill={key}
-                  aria-pressed={isActive}
-                  onClick={() => setSource(key)}
-                  className={cn(
-                    "relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap transition-[color,scale] duration-200 motion-safe:active:scale-95",
-                    isActive ? "text-fg" : "text-fg-secondary hover:text-fg"
-                  )}
+        <div
+          ref={toggleRef}
+          className="relative inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-white p-1">
+          {pillPosition && <SlidingPill position={pillPosition} className="bg-bg-alt" />}
+          {SOURCES.map(({ key, label, Icon }) => {
+            const isActive = source === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                data-pill={key}
+                aria-pressed={isActive}
+                onClick={() => setSource(key)}
+                className={cn(
+                  "relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap transition-[color,scale] duration-200 motion-safe:active:scale-95",
+                  isActive ? "text-fg" : "text-fg-secondary hover:text-fg"
+                )}
+              >
+                {/* The icon gives a little wiggle when its source is picked. */}
+                <motion.span
+                  initial={false}
+                  animate={isActive ? { rotate: [0, -16, 12, 0], scale: [1, 1.25, 1] } : { rotate: 0, scale: 1 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.5, ease: "easeOut" }}
                 >
-                  {/* The icon gives a little wiggle when its source is picked. */}
-                  <motion.span
-                    initial={false}
-                    animate={isActive ? { rotate: [0, -16, 12, 0], scale: [1, 1.25, 1] } : { rotate: 0, scale: 1 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.5, ease: "easeOut" }}
-                  >
-                    <Icon />
-                  </motion.span>
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="inline-flex items-center gap-2 text-sm text-fg">
-            <GitHubIcon />
-            GitHub
-          </p>
-        )}
+                  <Icon />
+                </motion.span>
+                {label}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="flex shrink-0 items-center gap-3 text-sm text-fg-secondary">
           <label htmlFor="activity-year" className="tracking-[0.1em]">
@@ -383,8 +439,7 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
         </div>
       </div>
 
-      {/* GitHub shows hand-copied real activity; Claude Code is still seeded demo
-         data. The level→color mapping matches GitHub's own. Same grid at every viewport size; on narrow screens it just scrolls
+      {/* The level→color mapping matches GitHub's own. Same grid at every viewport size; on narrow screens it just scrolls
          horizontally rather than reflowing into a different layout. */}
       <div ref={scrollRef} className="scrollbar-hide overflow-x-auto pb-1">
         <div className="flex min-w-max font-source-sans-pro text-xs text-fg-secondary">
@@ -415,7 +470,7 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
               {weeks.map((week, weekIndex) => (
                 <div key={weekIndex} className="flex flex-col gap-[3px]">
                   {week.map((day, dayIndex) => {
-                    const level = day.inYear ? demoLevel(day.date, source) : 0;
+                    const level = day.inYear ? activityLevel(day.date, source) : 0;
                     return (
                       <div
                         key={dayIndex}
@@ -444,7 +499,7 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
         <p>
           {total !== undefined
             ? `${total.toLocaleString("en-US")} contributions in ${periodLabel}`
-            : `Contributions in ${periodLabel}`}{" "}
+            : `${source === "claude" ? "Approximate activity" : "Contributions"} in ${periodLabel}`}{" "}
           (Data updates manually, not live.)
         </p>
         <div className="flex items-center gap-1.5">

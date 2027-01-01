@@ -414,6 +414,35 @@ body {
     transform: rotate(-2deg) scale(1.02);
   }
 
+  /* Footer's tea cup (TeaCup.tsx): the cup rocks around its foot, and the
+     tag swings from the rim a little behind it. */
+  .teacup {
+    transform-origin: 44% 90%;
+  }
+  .teacup-tag {
+    transform-origin: 37px 27px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .teacup[data-rocking="true"] {
+      animation: teacup-rock 900ms ease-in-out;
+    }
+    .teacup[data-rocking="true"] .teacup-tag {
+      animation: teacup-swing 900ms ease-in-out;
+    }
+  }
+  @keyframes teacup-rock {
+    20% { transform: rotate(-16deg); }
+    45% { transform: rotate(12deg); }
+    68% { transform: rotate(-6deg); }
+    86% { transform: rotate(3deg); }
+  }
+  @keyframes teacup-swing {
+    28% { transform: rotate(28deg); }
+    54% { transform: rotate(-22deg); }
+    76% { transform: rotate(12deg); }
+    90% { transform: rotate(-5deg); }
+  }
+
   /* A diagonal light sweep that passes across the *whole* element on hover
      — referenced from seanhalpin.xyz's icon-box hover state. The sweep is
      a ::after pseudo-element (a skewed gradient band) parked off to the

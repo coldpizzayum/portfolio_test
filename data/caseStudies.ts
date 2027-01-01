@@ -135,7 +135,7 @@ export const workItems: WorkItem[] = [
     scope: ["UX/UI", "Product Design"],
     skills: ["UX/UI", "Product Design", "Mobile"],
     industries: ["B2C", "FinTech", "Blockchain"],
-    image: "/images/CoolWallet-App/onboarding.png",
+    image: "/images/CoolWallet-App/staking.jpg",
     hideFromHome: true,
   },
 ];

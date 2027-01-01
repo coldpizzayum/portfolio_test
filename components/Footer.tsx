@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Button from "./Button";
 import GlassCard from "./GlassCard";
+import TeaCup from "./TeaCup";
 import { trackEvent } from "@/lib/analytics";
 
 const CONTACT_EMAIL = "yitinghuang.design@gmail.com";
@@ -53,20 +54,14 @@ function BerlinClock() {
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const timeStr = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Europe/Berlin",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true,
-      }).format(now);
-      const offset = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Europe/Berlin",
-        timeZoneName: "shortOffset",
-      })
-        .formatToParts(now)
-        .find((part) => part.type === "timeZoneName")?.value;
-      setTime(offset ? `${timeStr} ${offset}` : timeStr);
+      setTime(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Europe/Berlin",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).format(now)
+      );
     };
     update();
     const id = setInterval(update, 1000);
@@ -74,7 +69,7 @@ function BerlinClock() {
   }, []);
 
   if (!time) return null;
-  return <>{time}</>;
+  return <> · {time}</>;
 }
 
 export default function Footer() {
@@ -96,13 +91,15 @@ export default function Footer() {
     // still governs every other section's padding, top and bottom alike.
     <footer id="contact" className="px-shell pt-section pb-[100px] md:px-shell-lg md:pt-section-lg md:pb-[152px]">
       <GlassCard>
-        <div className="relative z-[1] flex flex-col gap-14 md:flex-row md:justify-between">
+        <div className="relative z-[1] flex flex-col gap-14 lg:flex-row lg:justify-between">
           <div>
-            <h2 className="mb-heading-gap-h2 text-h2 tracking-[-0.03em] text-fg">
-              Get in touch
+            <h2 className="mb-heading-gap-h2 flex items-center gap-3 text-h2 tracking-[-0.03em] text-fg">
+              Let&apos;s Connect!
+              <TeaCup />
             </h2>
-            <p className="mb-8 max-w-[480px] text-body-sm text-fg">
-              Always happy to chat about product design, tech, or something you&apos;re building.
+            <p className="mb-8 max-w-xl text-body-sm text-fg">
+              Working at startups has taught me that there&apos;s more to building products than just design. I love
+              tackling challenges, thinking outside the box, and figuring out creative ways to make things happen.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {/* variant="secondary", not "primary" — an explicit one-off
@@ -124,7 +121,8 @@ export default function Footer() {
                 {copied ? "Copied!" : "Copy my email"}
               </Button>
               <p className="text-caption font-semibold text-fg">
-                Berlin <BerlinClock />
+                Berlin, Germany
+                <BerlinClock />
               </p>
             </div>
           </div>
