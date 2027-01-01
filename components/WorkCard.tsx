@@ -1,23 +1,37 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties, type FocusEvent } from "react";
+import { motion, useTransform, type MotionStyle, type MotionValue } from "framer-motion";
 import Image from "next/image";
 import { caseStudies, type WorkItem } from "@/data/caseStudies";
 import Button from "./Button";
-import TagChip from "./TagChip";
-import WorkBadge from "./WorkBadge";
+import WorkCardVideo from "./WorkCardVideo";
 import { renderInline } from "./renderInline";
 import { RevealItem } from "./Reveal";
 import { trackEvent } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
+
+/** Where the first card pins: 24px below the 72px desktop header. */
+export const STACK_TOP = 96;
+/** How much lower each following card pins. */
+export const STACK_STEP = 14;
+/** Shared minimum so every card is equally tall from 768px up; fits the
+ *  longest copy at the narrowest side-by-side width. */
+export const STACK_CARD_HEIGHT = 460;
 
 interface WorkCardProps {
   item: WorkItem;
-  reversed: boolean;
-  accentBg: string;
   id: string;
+  /** Position in the pile and total cards, for the pinned offsets. */
+  index: number;
+  count: number;
+  /** How many cards have slid over the first one so far, 0 to count - 1. */
+  covered: MotionValue<number>;
+  /** Something in this card got keyboard focus while hidden or off screen. */
+  onHiddenFocus: (index: number) => void;
 }
 
-export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps) {
+export default function WorkCard({ item, id, index, count, covered, onHiddenFocus }: WorkCardProps) {
   const href = item.caseStudySlug ? `/case-study/${item.caseStudySlug}` : undefined;
 
   // Same video as the case study's own Overview card (on request) — looked
@@ -40,19 +54,25 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
     video.currentTime = 0;
   };
 
+  const alt = item.title.replace(/\*\*/g, "");
+
   const imagePanel = (
     <div
       onMouseEnter={overviewVideo ? handleMouseEnter : undefined}
       onMouseLeave={overviewVideo ? handleMouseLeave : undefined}
-      className={`group relative h-full min-h-[260px] overflow-hidden rounded-2xl md:rounded-[20px] ${accentBg}`}
+      className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-card-photo md:aspect-auto md:rounded-[20px]"
     >
-      <Image
-        src={item.image}
-        alt={item.title.replace(/\*\*/g, "")}
-        fill
-        sizes="(min-width: 768px) 45vw, 100vw"
-        className="object-cover"
-      />
+      {item.video ? (
+        <WorkCardVideo {...item.video} />
+      ) : (
+        <Image
+          src={item.image}
+          alt={alt}
+          fill
+          sizes="(min-width: 768px) 828px, 150vw"
+          className={cn("object-cover", item.imageClassName)}
+        />
+      )}
       {/* object-contain, not object-cover: the whole recording stays in
           view (cover cropped its sides off). The video has its own white
           bg, so its letterbox space hides the static image (on request). */}
@@ -71,83 +91,82 @@ export default function WorkCard({ item, reversed, accentBg, id }: WorkCardProps
     </div>
   );
 
-  // Content order: title → description → tags → button. This is a shared
-  // component — reordering here changes every WorkCard sitewide.
   const contentPanel = (
-    <div className="flex flex-col justify-center rounded-2xl bg-white p-card-work shadow-none md:rounded-[20px] md:p-card-work-lg md:shadow-card">
-      {/* Fixed min-height so the title+description+tags block occupies the
-       *  same space across every WorkCard regardless of how much text a
-       *  given case study has — otherwise the "Read case study" button
-       *  (pinned to the bottom via mt-auto below) would land at a
-       *  different height on every card. The 320px estimate is sized off
-       *  the longest current content (this card's 4-line description +
-       *  4 tags wrapping to 2 rows) with some headroom; re-check by eye
-       *  on localhost if a future case study's title/description/tag
-       *  count is longer than these three and adjust the number. */}
-      {/* gap-3 (12px) — a plain Tailwind scale value, not
-          --spacing-heading-gap-h3 (that token is specifically "h3 heading
-          → its content," doesn't cover the description → tags relationship
-          this gap also spans) — structured this way (one shared gap, not
-          per-child margins) after benshih.design's card layout. */}
-      <div className="flex min-h-[320px] flex-col gap-3">
-        {item.badge && <WorkBadge>{item.badge}</WorkBadge>}
-        <h3 className="text-h3 tracking-[-0.02em] text-fg">
-          {renderInline(item.title)}
-        </h3>
-        <p className="max-w-[420px] text-body-sm text-fg">{item.description}</p>
-        <div className="flex flex-wrap gap-2">
-          {item.tags.map((tag) => (
-            <TagChip key={tag}>{tag}</TagChip>
-          ))}
-        </div>
+    <div className="flex flex-col items-start p-card-work lg:p-card-work-lg">
+      {item.period && <p className="mb-6 text-body-sm text-fg">{item.period}</p>}
+      <h3 className="mb-heading-gap-h4 font-serif text-h3 tracking-[-0.02em] text-fg">
+        {renderInline(item.title)}
+      </h3>
+      <div className="mb-8 text-body-sm text-fg">
+        {item.highlight && <p className="font-bold">{item.highlight}</p>}
+        <p>{item.description}</p>
       </div>
-      {/* The only interactive/link element on the whole card — deliberately
-       *  scoped down from "whole card is one giant <Link>" (see below).
-       *  Rest of the card (image, title, description, tags) has no hover
-       *  or click behavior at all; only this button responds. mt-auto
-       *  pins it to the card's bottom edge instead of a fixed margin from
-       *  the tags above — same "bottom-pinned via mt-auto" convention as
-       *  FeedbackStack's PressCardContent date row (see that component). */}
-      {href ? (
+      {/* The only link on the card. mt-auto pins it to the bottom edge so it
+          lands at the same height on every card regardless of copy length.
+          Cards without a case study page yet (e.g. Dicas) have no button. */}
+      {href && (
         <Button
           href={href}
+          variant="secondary"
+          ariaLabel={`Read Story: ${alt}`}
           className="mt-auto"
           onClick={() => trackEvent("case_study_click", { case_study: item.caseStudySlug ?? item.slug })}
         >
-          Read case study
-        </Button>
-      ) : (
-        // No case study page yet (e.g. Dicas Inventory) — a non-link pill.
-        <Button as="span" variant="third" className="mt-auto">
-          Coming soon
+          Read Story
+          {/* 5px nudge when the card is hovered */}
+          <span
+            aria-hidden="true"
+            className="transition-transform duration-250 motion-safe:group-hover/card:translate-x-1.25"
+          >
+            →
+          </span>
         </Button>
       )}
     </div>
   );
 
-  // Plain grid, not a <Link> — the card itself isn't clickable. Only the
-  // "Read case study" button (above) is an actual link; hovering/clicking
-  // anywhere else on the card (image, title, description, tags) does
-  // nothing on purpose except the image panel's own video preview above.
-  const cardClassName = "grid grid-cols-1 items-stretch gap-2 text-left md:grid-cols-2 md:gap-8";
+  // How many cards sit on top of this one; fractional while one slides over.
+  const depth = useTransform(covered, (value) => Math.min(Math.max(value - index, 0), count - 1 - index));
 
-  const panels = reversed ? (
-    <>
-      <div className="md:order-2">{imagePanel}</div>
-      <div className="md:order-1">{contentPanel}</div>
-    </>
-  ) : (
-    <>
-      {imagePanel}
-      {contentPanel}
-    </>
-  );
+  // Tabbing to a button under other cards: the browser considers it in view
+  // already and won't scroll, so ask for this card to be brought forward.
+  const handleFocus = (event: FocusEvent<HTMLElement>) => {
+    const target = event.target;
+    if (!target.matches(":focus-visible")) return;
+    const { left, width, top, bottom } = target.getBoundingClientRect();
+    const isUncovered = (y: number) => target.contains(document.elementFromPoint(left + width / 2, y));
+    if (!isUncovered(top + 2) || !isUncovered(bottom - 2)) onHiddenFocus(index);
+  };
 
+  // The outer div only pins (`stack:` = see globals.css), the inner one only
+  // shrinks and dims. The bottom margin makes up for the 14px steps so the
+  // whole pile un-pins at the same moment.
+  // Scroll only writes the --stack-depth variable; the `stack:` classes turn
+  // it into scale/brightness, so phones and reduced motion ignore it without
+  // any JS branching.
+  // The entrance fade is switched off while stacking; a see-through card
+  // would show the ones behind it.
   return (
-    <RevealItem>
-      <div id={id} className={cardClassName}>
-        {panels}
-      </div>
-    </RevealItem>
+    <div
+      onFocus={handleFocus}
+      style={
+        {
+          "--stack-top": `${STACK_TOP + index * STACK_STEP}px`,
+          "--stack-rest": `${(count - 1 - index) * STACK_STEP}px`,
+        } as CSSProperties
+      }
+      className="stack:sticky stack:top-(--stack-top) stack:mb-(--stack-rest)"
+    >
+      <RevealItem className="stack:opacity-100! stack:transform-none!">
+        <motion.div
+          id={id}
+          style={{ "--stack-depth": depth, "--card-min-height": `${STACK_CARD_HEIGHT}px` } as MotionStyle}
+          className="group/card grid origin-top scroll-mt-32 grid-cols-1 rounded-2xl bg-white text-left md:min-h-(--card-min-height) md:grid-cols-[9fr_11fr] md:rounded-[20px] stack:scale-[calc(1-var(--stack-depth)*0.035)] stack:shadow-card stack:brightness-[calc(1-var(--stack-depth)*0.03)]"
+        >
+          {imagePanel}
+          {contentPanel}
+        </motion.div>
+      </RevealItem>
+    </div>
   );
 }

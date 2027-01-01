@@ -2,8 +2,18 @@ export interface WorkItem {
   slug: string;
   title: string;
   description: string;
+  /** Bold result line above the description on the homepage card. */
+  highlight?: string;
+  /** Shown above the title on the homepage card, e.g. "2026 - present". */
+  period?: string;
   tags: string[];
   image: string;
+  /** Crop classes (object-position / scale) for the homepage card's square
+   *  image panel, when the default centered crop misses the subject. */
+  imageClassName?: string;
+  /** Replaces `image` on both the homepage and /case-study cards with a
+   *  looping muted video (cropped from the left). */
+  video?: { src: string; poster: string; alt: string };
   /** If set, the work card links to /case-study/[caseStudySlug]. */
   caseStudySlug?: string;
   /** Set true to keep this item out of the homepage's "Selected work"
@@ -17,37 +27,65 @@ export interface WorkItem {
   badge?: string;
 }
 
-// Order matters: paired positionally (not by id) with WorkIndexRail's
-// RAIL_LABELS array in components/WorkIndexRail.tsx. Keep both arrays in
-// the same order — reordering one without the other mismatches every pill.
+// Array order = display order on the homepage and the /case-study index.
 export const workItems: WorkItem[] = [
   {
     // No caseStudySlug yet: the case study page isn't written, so the card
-    // shows a "Coming soon" pill instead of "Read case study".
+    // has no button.
     slug: "dicas-inventory",
-    title: "Dicas: building an AI-powered operations system, solo",
+    title: "Factory Ops Management App",
+    highlight: "Stock errors down from 100+ a month to under 10, in 3 months.",
     description:
-      "Turned a metal manufacturer's spreadsheets into one digital operations system, shipped solo from data model to deploy. It tracks every component through outside suppliers, and AI checks catch data errors before they spread. TypeScript, React, Python, SQL.",
+      "A metal factory used to run on Excel sheets. I'm replacing them with a dashboard and an AI bot for inventory, orders, and costs. I handle project management, product design, and development.",
+    period: "2026 - present",
     tags: ["B2B", "AI", "Product Builder", "TypeScript", "Python"],
     image: "/images/Dicas/dicas-inventory.png",
+    video: {
+      src: "/videos/batch-journey.mp4",
+      poster: "/videos/batch-journey-poster.jpg",
+      alt: "Moving a batch of barrels from raw stock through polishing to done in the factory app",
+    },
+    badge: "AI | Development",
+  },
+  {
+    // No caseStudySlug yet, same as above.
+    slug: "dicas-ai-bot",
+    title: "AI Bot for Inventory Management",
+    highlight: "The bot spots the mistake. A person confirms the fix.",
+    description:
+      "An AI bot that works with the factory app and helps workers with their stock numbers. I'm now building forecasting, so they know when to chase late orders, when to restock, and what it costs.",
+    period: "2026 - present",
+    tags: ["B2B", "AI"],
+    image: "/images/Dicas/dicas-inventory.png",
+    video: {
+      src: "/videos/ai-bot-check.mp4",
+      poster: "/videos/ai-bot-check-poster.jpg",
+      alt: "The AI bot flags stock entries with wrong dates and duplicates, then suggests fixes",
+    },
     badge: "AI | Development",
   },
   {
     slug: "web3-wallet-defi-dashboard",
-    title: "Building a Web3 marketing dashboard from 0 to 1",
+    title: "Blockchain Data Analytics Dashboard",
+    highlight: "9 paying customers in 6 months. Clients got 79% lower CPA.",
     description:
-      "Turned our audience-building algorithm into a self-serve product, letting Web3 marketers generate their own audiences and manage campaigns end to end.",
+      "Turned blockchain data into insights marketers can use. I designed an all-in-one platform where they build audiences and use them in Google Ads and Twitter (X) Ads.",
+    period: "2023 - 2024",
     tags: ["B2B", "Blockchain & Web3", "Data Heavy"],
     image: "/images/Web3/Web3 Console.png",
+    imageClassName: "origin-[32%_32%] scale-[1.26] object-[8%_50%]",
     caseStudySlug: "web3-marketing-dashboard",
   },
   {
     slug: "coolwallet-pro-rebrand",
     title: "Redesigning eCommerce for 4x revenue",
+    highlight: "Website revenue up 416% in a year.",
     description:
-      "Redesigned a crypto wallet's eCommerce experience to support expansion into Europe, Japan, and Korea.",
+      "Redesigned the store to support expansion into new markets, including France, Japan, and Korea.",
+    period: "2021",
     tags: ["FinTech", "eCommerce", "Blockchain & Web3", "B2C"],
-    image: "/images/CoolWallet.png",
+    image: "/images/CaseStudy-eCom/before&after.png",
+    imageClassName: "object-[40%_50%]",
     caseStudySlug: "coolwallet-pro",
   },
   {
@@ -58,6 +96,7 @@ export const workItems: WorkItem[] = [
     tags: ["B2B", "Data Heavy", "Blockchain & Web3"],
     image: "/images/Influencer Marketing/Influencer Matcher.png",
     caseStudySlug: "influencer-marketing-tool",
+    hideFromHome: true,
   },
 ];
 

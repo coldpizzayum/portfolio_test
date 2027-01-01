@@ -8,10 +8,8 @@ interface GlassCardProps {
    *  bleed flush to the card's own bottom edge. */
   padding?: "default" | "no-bottom";
   /** "plain" (default) follows the sitewide CARD_STYLE_ENABLED flag below.
-   *  "white" (on request, Hero + AiProjectsSection) always renders a plain
-   *  rounded white surface — no dot-grid/gradient/shadow — so those two
-   *  sections read as framed cards on the page bg even while the sitewide
-   *  glass treatment stays off. */
+   *  "white" (Hero + AiProjectsSection) adds a rounded white base on top of
+   *  that, so those two still read as framed cards when the flag is off. */
   surface?: "plain" | "white";
   /** Escape hatch for the rare one-off addition. tailwind-merge resolves
    *  conflicts deterministically, so a conflicting padding utility here
@@ -31,15 +29,10 @@ const PADDING_CLASSES: Record<NonNullable<GlassCardProps["padding"]>, string> = 
   "no-bottom": "px-card-glass pt-9 md:px-card-glass-lg md:pt-14",
 };
 
-// Sitewide experiment (on request, "try removing this everywhere and see"):
-// drops the boxed-card visual treatment (dot-grid, gradient, shadow, blur,
-// rounded corners) from every GlassCard call site at once, while keeping
-// the shared max-width/centering/padding structure intact so layout and
-// spacing don't shift. One central flag rather than editing each of Hero,
-// Footer, JourneyTimeline, OutsideWork, AiProjectsSection, and the
-// About/case-study page intros individually — flip back to true to fully
-// revert, same convention as Hero's HERO_TAGS_VISIBLE/FAN_DECK_VISIBLE.
-const CARD_STYLE_ENABLED = false;
+// Central switch for the boxed-card treatment (dot-grid, gradient, shadow,
+// blur, rounded corners) on every GlassCard call site at once. Turning it off
+// keeps the max-width/centering/padding, so layout doesn't shift.
+const CARD_STYLE_ENABLED = true;
 
 /**
  * The site's recurring "glass card" surface — dot-grid texture, soft
@@ -52,14 +45,16 @@ const CARD_STYLE_ENABLED = false;
 export default function GlassCard({ children, padding = "default", surface = "plain", className = "" }: GlassCardProps) {
   return (
     <div
-      className={cn(
+      // bg-dot-grid stays outside cn(): tailwind-merge takes it for a
+      // background utility that conflicts with the gradient and drops it.
+      className={`${CARD_STYLE_ENABLED ? "bg-dot-grid " : ""}${cn(
         "relative mx-auto max-w-[1200px] overflow-hidden",
         CARD_STYLE_ENABLED &&
-          "bg-dot-grid rounded-2xl bg-gradient-to-br from-white/88 via-white/76 to-white/70 shadow-card backdrop-blur-[12px] md:rounded-[20px]",
+          "rounded-2xl bg-gradient-to-br from-white/88 via-white/76 to-white/70 shadow-card backdrop-blur-[12px] md:rounded-[20px]",
         surface === "white" && "rounded-2xl bg-white/70 md:rounded-[20px]",
         PADDING_CLASSES[padding],
         className
-      )}
+      )}`}
     >
       {children}
     </div>

@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* `stack:` — when the homepage work cards pile up on scroll. Off on phones,
+   for reduced motion, and in windows too short to show a whole pinned card
+   (its bottom edge, and the button there, would be unreachable). */
+@custom-variant stack {
+  @media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-source-sans);
   --font-serif: var(--font-source-serif);

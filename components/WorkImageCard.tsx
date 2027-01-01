@@ -4,6 +4,7 @@ import { renderInline } from "./renderInline";
 import Button from "./Button";
 import TagChip from "./TagChip";
 import WorkBadge from "./WorkBadge";
+import WorkCardVideo from "./WorkCardVideo";
 
 /**
  * Image-first case study card for the /case-study grid — one shared layout
@@ -25,7 +26,11 @@ export default function WorkImageCard({ item }: { item: WorkItem }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-bg-alt">
-        <Image src={item.image} alt={title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+        {item.video ? (
+          <WorkCardVideo {...item.video} />
+        ) : (
+          <Image src={item.image} alt={title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+        )}
       </div>
       <div className="flex flex-col gap-3 rounded-2xl bg-white p-card-work">
         {item.badge && <WorkBadge>{item.badge}</WorkBadge>}
@@ -36,13 +41,7 @@ export default function WorkImageCard({ item }: { item: WorkItem }) {
         </div>
         <h3 className="text-h3 tracking-[-0.02em] text-fg">{renderInline(item.title)}</h3>
         <p className="text-body-sm text-fg">{item.description}</p>
-        {href ? (
-          <Button href={href}>Read case study</Button>
-        ) : (
-          <Button as="span" variant="third">
-            Coming soon
-          </Button>
-        )}
+        {href && <Button href={href}>Read case study</Button>}
       </div>
     </div>
   );
