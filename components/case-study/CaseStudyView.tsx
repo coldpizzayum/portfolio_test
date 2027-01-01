@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { caseStudies, type CaseStudy } from "@/data/caseStudies";
 import { Reveal, RevealGroup, RevealItem } from "../Reveal";
 import CaseStudySideNav from "./CaseStudySideNav";
@@ -7,7 +8,6 @@ import CaseStudyBlock from "./CaseStudyBlock";
 import AmbientVideoCard from "./AmbientVideoCard";
 import { CursorNote } from "../CursorLabel";
 import LiveDemoHero from "./LiveDemoHero";
-import HeroWalkthroughLightbox from "./HeroWalkthroughLightbox";
 import { cn } from "@/lib/utils";
 import MoreCaseStudies from "./MoreCaseStudies";
 import TagChip from "../TagChip";
@@ -61,9 +61,24 @@ export default function CaseStudyView({ caseStudy }: { caseStudy: CaseStudy }) {
               {/* mb-3 (12px) — this site's "value → its label
                   caption" gap, same as CaseStudyBlock's statRow
                   cards (see that mb-3 in CaseStudyBlock.tsx). */}
-              <p className="mb-3 text-h4 tracking-[-0.01em] text-fg">
-                {stat.label}
-              </p>
+              {stat.trend && (
+                (() => {
+                  const TrendIcon = stat.trend === "up" ? ArrowUpRight : ArrowDownRight;
+                  return <TrendIcon aria-hidden="true" className="mb-4 h-6 w-6 text-cta-text" strokeWidth={2.25} />;
+                })()
+              )}
+              {stat.eyebrow && <p className="mb-1 text-body-sm text-fg">{stat.eyebrow}</p>}
+              {stat.delta ? (
+                <p className="mb-3 flex flex-wrap items-baseline gap-x-2 text-fg" aria-label={stat.label}>
+                  <span className="text-h3 tracking-[-0.02em]">{stat.delta.from}</span>
+                  <span className="text-body-sm">{stat.delta.joiner}</span>
+                  <span className="text-h3 tracking-[-0.02em]">{stat.delta.to}</span>
+                </p>
+              ) : (
+                <p className="mb-3 text-h4 tracking-[-0.01em] text-fg">
+                  {stat.label}
+                </p>
+              )}
               {stat.text && <p className="text-body-sm text-fg">{renderInline(stat.text)}</p>}
             </RevealItem>
           ))}
@@ -112,20 +127,16 @@ export default function CaseStudyView({ caseStudy }: { caseStudy: CaseStudy }) {
               {caseStudy.liveDemo ? (
                 <LiveDemoHero heroImage={caseStudy.heroImage} title={caseStudy.title} demo={caseStudy.liveDemo} />
               ) : (
-                caseStudy.heroWalkthrough ? (
-                  <HeroWalkthroughLightbox src={caseStudy.heroImage} alt={`${caseStudy.title} — hero screenshot`} />
-                ) : (
-                  <div className="hover-tilt relative aspect-video w-full overflow-hidden rounded-2xl bg-bg-alt md:w-2/5">
-                    <Image
-                      src={caseStudy.heroImage}
-                      alt={`${caseStudy.title} — hero screenshot`}
-                      fill
-                      priority
-                      sizes="(min-width: 768px) 620px, 100vw"
-                      className="object-cover"
-                    />
-                  </div>
-                )
+                <div className="hover-tilt relative aspect-video w-full overflow-hidden rounded-2xl bg-bg-alt md:w-2/5">
+                  <Image
+                    src={caseStudy.heroImage}
+                    alt={`${caseStudy.title} — hero screenshot`}
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 620px, 100vw"
+                    className="object-cover"
+                  />
+                </div>
               )}
             </div>
 

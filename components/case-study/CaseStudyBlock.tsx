@@ -9,6 +9,14 @@ import FeedbackStack from "./FeedbackStack";
 import FeatureShowcase from "./FeatureShowcase";
 import AmbientVideoCard from "./AmbientVideoCard";
 import { renderInline } from "../renderInline";
+import { cn } from "@/lib/utils";
+import { FileText, PackageCheck, type LucideIcon } from "lucide-react";
+import type { CardIcon } from "@/data/caseStudies";
+
+const CARD_ICONS: Record<CardIcon, LucideIcon> = {
+  inventory: PackageCheck,
+  document: FileText,
+};
 
 export default function CaseStudyBlock({ block }: { block: CaseStudyBlockType }) {
   switch (block.type) {
@@ -62,9 +70,18 @@ export default function CaseStudyBlock({ block }: { block: CaseStudyBlockType })
       // rounded-[12px]/bg-white/60. gap-3 (12px) matches this site's
       // existing "value → its label caption" gap (see statRow's mb-3).
       return (
-        <div className="my-5 flex flex-col gap-3">
+        <div className={cn("my-5 flex flex-col gap-3", block.columns === 2 && "md:grid md:grid-cols-2")}>
           {block.items.map((item) => (
             <article key={item.title} className="rounded-2xl bg-white p-card-compact md:p-card-compact-lg">
+              {item.icon &&
+                (() => {
+                  const Icon = CARD_ICONS[item.icon];
+                  return (
+                    <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-bg-alt">
+                      <Icon aria-hidden="true" className="h-5 w-5 text-fg" strokeWidth={2} />
+                    </span>
+                  );
+                })()}
               <p className="mb-2 text-h4 tracking-[-0.01em] text-fg">{item.title}</p>
               <p className="text-body-sm text-fg">{renderInline(item.description)}</p>
             </article>
@@ -242,6 +259,7 @@ export default function CaseStudyBlock({ block }: { block: CaseStudyBlockType })
           items={block.items}
           text={block.text}
           showIcon={!block.hideIcon}
+          icon={block.icon}
         >
           {block.blocks?.map((child, index) => <CaseStudyBlock key={index} block={child} />)}
         </ToggleBlock>
