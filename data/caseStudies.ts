@@ -321,7 +321,7 @@ export const caseStudies: CaseStudy[] = [
     // Draft (not published): copy and images from the Notion "Dicas Case
     // Study" page. Previews at localhost:3000/case-study/dicas only.
     slug: "dicas",
-    title: "Operations Management System 0-1",
+    title: "Factory Ops Management App",
     year: "2026 — Present",
     subtitle: "Built an Inventory & Operations System for a metal manufacturer.",
     metaDescription:
