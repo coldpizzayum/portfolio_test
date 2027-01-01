@@ -16,12 +16,12 @@ export const metadata: Metadata = {
   // og:image at all, and twitter:card had fallen back to "summary").
   openGraph: {
     description: DESCRIPTION,
-    images: [{ url: "/images/summary_large_image.png", width: 1200, height: 630 }],
+    images: [{ url: "/images/og-preview.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     description: DESCRIPTION,
-    images: ["/images/summary_large_image.png"],
+    images: ["/images/og-preview.png"],
   },
 };
 

@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { Caveat, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Header from "@/components/Header";
+import BackToTop from "@/components/BackToTop";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import { ChatWidgetProvider } from "@/components/ChatWidgetProvider";
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
       "Product Designer based in Berlin with 6 years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
     url: siteUrl,
     siteName: "Yiting Huang",
-    images: [{ url: "/images/summary_large_image.png", width: 1200, height: 630 }],
+    images: [{ url: "/images/og-preview.png", width: 1200, height: 630 }],
     locale: "en_US",
     type: "website",
   },
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
     title: "Yiting Huang — Product Designer",
     description:
       "Product Designer based in Berlin with 6 years of experience shaping digital products across Web3, B2B SaaS, and eCommerce.",
-    images: ["/images/summary_large_image.png"],
+    images: ["/images/og-preview.png"],
   },
 };
 
@@ -102,6 +103,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <BackToTop />
           {/* Renders nothing until opened — safe to mount once here for
            *  every page. Desktop: floating trigger, bottom-right (z-40).
            *  Mobile: no separate trigger of its own anymore — the trigger
