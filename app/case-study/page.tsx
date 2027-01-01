@@ -26,8 +26,7 @@ export default function CaseStudyIndexPage() {
   return (
     <section className="px-shell pt-hero-top pb-section md:px-shell-lg md:pt-hero-top-lg md:pb-section-lg">
       <GlassCard>
-        <h1 className="mb-3 text-h2 tracking-[-0.03em] text-fg">Case Study</h1>
-        <p className="mb-8 max-w-[560px] text-body-sm text-fg">{DESCRIPTION}</p>
+        <h1 className="mb-8 text-h1 tracking-[-0.03em] text-fg">Case Study</h1>
         <CaseStudyIndex items={workItems} />
       </GlassCard>
     </section>

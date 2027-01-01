@@ -9,6 +9,13 @@
   }
 }
 
+/* `can-hover:` — devices with a real hover (mouse/trackpad), not touch. */
+@custom-variant can-hover {
+  @media (hover: hover) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-source-sans);
   --font-serif: var(--font-source-serif);
@@ -121,6 +128,63 @@ body {
    gradients at different densities, not cleanly expressible as Tailwind
    utility classes since it needs two independently-sized pseudo layers. */
 @layer components {
+  /* PopupLink's <dialog>: rises into place when it opens. */
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[open] {
+      animation: popup-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .popup[open]::backdrop {
+      animation: popup-fade 200ms ease-out;
+    }
+  }
+  @keyframes popup-in {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+      scale: 0.97;
+    }
+  }
+  @keyframes popup-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ActivityHeatmap. Entrance: active days start grey, then pop into color
+     column by column. Cursor: the day under it lights up at once and fades
+     back slowly, so moving across the grid leaves a trail. With reduced
+     motion the cells just have their color from the start. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lit="false"] > * > .heatmap-active {
+      background-color: var(--empty) !important;
+    }
+    [data-lit="true"] > * > .heatmap-active {
+      animation: heatmap-pop 450ms ease-out backwards;
+      animation-delay: calc(max(0, var(--col) - var(--first-col, 0)) * 35ms + var(--row) * 20ms);
+    }
+    @media (hover: hover) {
+      .heatmap-cell {
+        transition:
+          background-color 900ms ease-out,
+          scale 500ms ease-out;
+      }
+      .heatmap-cell:hover {
+        background-color: var(--glow) !important;
+        scale: 1.25;
+        transition-duration: 60ms;
+      }
+    }
+  }
+  @keyframes heatmap-pop {
+    from {
+      background-color: var(--empty);
+      scale: 0.5;
+    }
+    60% {
+      scale: 1.25;
+    }
+  }
+
   .bg-dot-grid {
     position: relative;
   }

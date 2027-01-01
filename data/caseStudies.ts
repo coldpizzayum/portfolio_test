@@ -7,6 +7,15 @@ export interface WorkItem {
   /** Shown above the title on the homepage card, e.g. "2026 - present". */
   period?: string;
   tags: string[];
+  /** /case-study: what I did, shown as chips on the card. */
+  scope: string[];
+  /** /case-study filters. Only values listed in CaseStudyIndex's SKILLS /
+   *  INDUSTRIES can be selected. */
+  skills: string[];
+  industries: string[];
+  /** Short line on the /case-study card; falls back to `highlight`, then
+   *  `description`. */
+  summary?: string;
   image: string;
   /** Crop classes (object-position / scale) for the homepage card's square
    *  image panel, when the default centered crop misses the subject. */
@@ -37,6 +46,10 @@ export const workItems: WorkItem[] = [
       "A metal factory used to run on Excel sheets. I'm replacing them with a dashboard and an AI bot for inventory, orders, and costs. I handle project management, product design, and development.",
     period: "2026 - present",
     tags: ["B2B", "AI", "Product Builder", "TypeScript", "Python"],
+    scope: ["Product Management", "UX/UI", "Product Design", "End-to-end Development", "AI"],
+    skills: ["AI", "UX/UI", "Product Design", "HTML/CSS", "TypeScript", "Python", "SQL"],
+    industries: ["B2B", "Data Heavy"],
+    summary: "From early user research, product design, to final live product.",
     image: "/images/Dicas/dicas-inventory.png",
     video: {
       src: "/videos/batch-journey.mp4",
@@ -56,6 +69,9 @@ export const workItems: WorkItem[] = [
       "An AI bot that works with the factory app and helps workers with their stock numbers. I'm now building forecasting, so they know when to chase late orders, when to restock, and what it costs.",
     period: "2026 - present",
     tags: ["B2B", "AI"],
+    scope: ["UX/UI", "Product Design", "End-to-end Development", "AI"],
+    skills: ["AI", "UX/UI", "Product Design"],
+    industries: ["B2B"],
     image: "/images/Dicas/dicas-inventory.png",
     video: {
       src: "/videos/ai-bot-check.mp4",
@@ -72,6 +88,9 @@ export const workItems: WorkItem[] = [
       "Turned blockchain data into insights marketers can use. I designed an all-in-one platform where they build audiences and use them in Google Ads and Twitter (X) Ads.",
     period: "2023 - 2024",
     tags: ["B2B", "Blockchain & Web3", "Data Heavy"],
+    scope: ["UX/UI", "Product Design"],
+    skills: ["UX/UI", "Product Design"],
+    industries: ["B2B", "Marketing", "Data Heavy", "Blockchain"],
     image: "/images/Web3/Web3 Console.png",
     imageClassName: "origin-[32%_32%] scale-[1.26] object-[8%_50%]",
     caseStudySlug: "web3-marketing-dashboard",
@@ -84,6 +103,9 @@ export const workItems: WorkItem[] = [
       "Redesigned the store to support expansion into new markets, including France, Japan, and Korea.",
     period: "2021",
     tags: ["FinTech", "eCommerce", "Blockchain & Web3", "B2C"],
+    scope: ["UX/UI", "Product Design", "Branding"],
+    skills: ["UX/UI", "Product Design", "SEO", "Marketing", "Mobile", "AB Testing"],
+    industries: ["B2C", "eCommerce", "FinTech", "Blockchain"],
     image: "/images/CaseStudy-eCom/before&after.png",
     imageClassName: "object-[40%_50%]",
     caseStudySlug: "coolwallet-pro",
@@ -94,8 +116,26 @@ export const workItems: WorkItem[] = [
     description:
       "Designed a SaaS platform and browser plugin to simplify influencer discovery and campaign workflows.",
     tags: ["B2B", "Data Heavy", "Blockchain & Web3"],
+    scope: ["Product Strategy", "UX/UI", "Product Design"],
+    skills: ["UX/UI", "Product Design", "Marketing"],
+    industries: ["B2B", "Marketing", "Data Heavy", "Blockchain"],
+    period: "2024 - 2025",
     image: "/images/Influencer Marketing/Influencer Matcher.png",
     caseStudySlug: "influencer-marketing-tool",
+    hideFromHome: true,
+  },
+  {
+    // No caseStudySlug yet: the case study page isn't written, so the card
+    // isn't a link.
+    slug: "crypto-wallet-onboarding",
+    title: "Crypto Wallet Onboarding",
+    description: "Redesigned the onboarding flow, from wallet setup to first crypto deposit.",
+    period: "2019",
+    tags: ["FinTech", "Blockchain & Web3", "B2C"],
+    scope: ["UX/UI", "Product Design"],
+    skills: ["UX/UI", "Product Design", "Mobile"],
+    industries: ["B2C", "FinTech", "Blockchain"],
+    image: "/images/CoolWallet-App/onboarding.png",
     hideFromHome: true,
   },
 ];

@@ -54,11 +54,10 @@ Notion 文件本身沒有欄位級的變更記號（不再用紅字標記），�
 這兩個頁面讀的是同一個 `workItems` 陣列、同一份 JSX props，改一次自動兩邊
 都更新，不用分開改。
 
-`workItems[i].tags` 有**固定分類限制**：`/case-study` 索引頁的 `FilterPills`
-只認 `CaseStudyIndex.tsx` 裡寫死的 7 個分類（`AI`／`B2B`／`B2C`／`eCommerce`／
-`FinTech`／`Data Heavy`／`Blockchain & Web3`）。幫 `workItems` 加標籤時只能用
-這 7 個之一，寫別的字（例如「Pre-seed」）不會報錯，但那張卡片在任何篩選條件
-下都不會被篩出來（只有「全部」看得到），等於篩選功能失效。
+`/case-study` 索引頁的卡片內文用 `summary`，沒設才依序改用 `highlight`、
+`description`；卡片上的標籤是 `scope`。篩選器用 `skills`／`industries`，
+選項清單寫在 `CaseStudyIndex.tsx` 的 `SKILLS`／`INDUSTRIES`，兩邊寫法要一致才
+篩得到。`workItems[i].tags` 目前沒有渲染到任何頁面。
 
 ### `caseStudies[i]`（改這裡 = 三個地方同時變）
 - **該案例自己的 Hero 區塊**（`CaseStudyView.tsx`：`title`／`year`／`subtitle`／

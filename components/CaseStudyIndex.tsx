@@ -2,39 +2,91 @@
 
 import { useState } from "react";
 import type { WorkItem } from "@/data/caseStudies";
+import { cn } from "@/lib/utils";
+import Button from "./Button";
 import FilterPills from "./FilterPills";
 import WorkImageCard from "./WorkImageCard";
 
-/** Fixed taxonomy for the filter row — not derived from `workItems.tags`
- *  (those are free-form, case-study-specific labels shown as chips on each
- *  card, e.g. "Pre-seed", "AB Testing"). This list only grows when a new
- *  category is genuinely needed, not automatically kept in sync with
- *  whatever tags happen to exist. A category with no matching case study
- *  yet (e.g. "AI", "FinTech") just shows an empty grid when selected —
- *  that's accurate, not a bug. */
-const CATEGORIES = ["AI", "B2B", "B2C", "eCommerce", "FinTech", "Data Heavy", "Blockchain & Web3"];
+/** Filter options, in display order. They match WorkItem.skills /
+ *  WorkItem.industries; every option should have at least one case study. */
+const SKILLS = [
+  "AI",
+  "UX/UI",
+  "SEO",
+  "Marketing",
+  "Mobile",
+  "Product Design",
+  "HTML/CSS",
+  "TypeScript",
+  "Python",
+  "AB Testing",
+  "SQL",
+];
+const INDUSTRIES = ["B2B", "B2C", "eCommerce", "FinTech", "Marketing", "Data Heavy", "Blockchain"];
+
+const toggle = (list: string[], option: string) =>
+  list.includes(option) ? list.filter((entry) => entry !== option) : [...list, option];
 
 /**
- * Interactive filter + grid for /case-study. Split out from the page
- * itself (a server component) so `page.tsx` can keep its `export const
- * metadata` — that export isn't allowed in a "use client" file.
+ * Filter sidebar + grid for /case-study. Split out from the page itself (a
+ * server component) so `page.tsx` can keep its `export const metadata` —
+ * that export isn't allowed in a "use client" file.
+ *
+ * Phones get no filters, just the cards. Pills in one group widen the result (AI or SEO); the two groups narrow
+ * each other (a skill and an industry).
  */
 export default function CaseStudyIndex({ items }: { items: WorkItem[] }) {
-  const [selected, setSelected] = useState<string | null>(null);
+  const [skills, setSkills] = useState<string[]>([]);
+  const [industries, setIndustries] = useState<string[]>([]);
 
-  const filtered = selected ? items.filter((item) => item.tags.includes(selected)) : items;
+  const matches = (selected: string[], values: string[]) =>
+    selected.length === 0 || selected.some((option) => values.includes(option));
+  const isFiltering = skills.length > 0 || industries.length > 0;
+  const filtered = items.filter((item) => matches(skills, item.skills) && matches(industries, item.industries));
 
   return (
-    <div className="relative z-[1]">
-      <FilterPills tags={CATEGORIES} selected={selected} onSelect={setSelected} />
-      {/* gap-8 on mobile too (was gap-6/24px) — with the mobile card's
-          content panel now p-0 (flush, no internal padding), 24px between
-          stacked cards read as too tight; bumped to match the md:gap-8
-          value instead of introducing a third number. */}
-      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
-        {filtered.map((item) => (
-          <WorkImageCard key={item.slug} item={item} />
-        ))}
+    <div className="relative grid grid-cols-1 border-t border-dashed border-fg-secondary xl:grid-cols-[2fr_7fr]">
+      {/* On phones this shows only if a filter is already on (picked in
+          landscape, then rotated), so cards can't stay hidden with no Reset. */}
+      <div
+        className={cn(
+          "min-w-0 flex-col gap-6 py-8 md:flex xl:gap-8 xl:pr-6",
+          isFiltering ? "flex" : "hidden"
+        )}
+      >
+        <FilterPills
+          label="Skills"
+          options={SKILLS}
+          selected={skills}
+          onToggle={(option) => setSkills(toggle(skills, option))}
+        />
+        <FilterPills
+          label="Industries"
+          options={INDUSTRIES}
+          selected={industries}
+          onToggle={(option) => setIndustries(toggle(industries, option))}
+        />
+        <Button
+          variant="links"
+          className="self-start text-body-sm"
+          onClick={() => {
+            setSkills([]);
+            setIndustries([]);
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      <div className="min-w-0 border-dashed border-fg-secondary pt-8 md:border-t xl:border-t-0 xl:border-l xl:pl-8">
+        <p role="status" className="sr-only">
+          {filtered.length} of {items.length} projects
+        </p>
+        {filtered.length === 0 && <p className="text-body-sm text-fg">No case studies match these filters.</p>}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 lg:grid-cols-2">
+          {filtered.map((item) => (
+            <WorkImageCard key={item.slug} item={item} />
+          ))}
+        </div>
       </div>
     </div>
   );

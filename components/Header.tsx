@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
+import SlidingPill, { usePillPosition } from "./SlidingPill";
 import ChatAvatarIcon from "./ChatAvatarIcon";
 import { CHAT_ENTRY_VISIBLE, useChatWidget } from "./ChatWidgetProvider";
 import { trackEvent } from "@/lib/analytics";
@@ -74,33 +75,9 @@ function NavPills({ className, bare = false }: { className: string; bare?: boole
   const activeHref = NAV_LINKS.find((l) => pathname === l.href || pathname.startsWith(`${l.href}/`))?.href ?? null;
 
   const trackRef = useRef<HTMLDivElement>(null);
-  const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
-  const [activeIndicator, setActiveIndicator] = useState<{ left: number; width: number } | null>(null);
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
-  const [hoverIndicator, setHoverIndicator] = useState<{ left: number; width: number } | null>(null);
-
-  const measure = (href: string | null) => {
-    const track = trackRef.current;
-    const link = href ? linkRefs.current.get(href) : null;
-    if (!track || !link) return null;
-    const trackRect = track.getBoundingClientRect();
-    const linkRect = link.getBoundingClientRect();
-    return { left: linkRect.left - trackRect.left, width: linkRect.width };
-  };
-
-  useEffect(() => {
-    // measure() reads getBoundingClientRect() off trackRef/linkRefs, which
-    // only have real values post-layout — this can't be computed during
-    // render, so setState here (not a derived-during-render value) is the
-    // correct pattern despite the lint rule's default assumption.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setActiveIndicator(measure(activeHref));
-  }, [activeHref]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHoverIndicator(hoveredHref && hoveredHref !== activeHref ? measure(hoveredHref) : null);
-  }, [hoveredHref, activeHref]);
+  const activePosition = usePillPosition(trackRef, activeHref);
+  const hoverPosition = usePillPosition(trackRef, hoveredHref === activeHref ? null : hoveredHref);
 
   // bare=true skips the pill surface/`<nav>` wrapper — used when this is
   // embedded inside another element that already provides both (the
@@ -113,27 +90,15 @@ function NavPills({ className, bare = false }: { className: string; bare?: boole
           from one link to another inside the nav shouldn't hide the hover
           pill in between; only leaving the nav entirely should. */}
       <div ref={trackRef} onMouseLeave={() => setHoveredHref(null)} className="relative flex items-center gap-0 p-1">
-        {activeIndicator && (
-          <div
-            className="pointer-events-none absolute top-1 h-[calc(100%-8px)] rounded-full bg-cta transition-[left,width] duration-[280ms] ease-[cubic-bezier(0.34,1.2,0.64,1)]"
-            style={{ left: activeIndicator.left, width: activeIndicator.width }}
-          />
-        )}
-        {hoverIndicator && (
-          <div
-            className="pointer-events-none absolute top-1 h-[calc(100%-8px)] rounded-full bg-bg-alt transition-[left,width] duration-[280ms] ease-[cubic-bezier(0.34,1.2,0.64,1)]"
-            style={{ left: hoverIndicator.left, width: hoverIndicator.width }}
-          />
-        )}
+        {activePosition && <SlidingPill position={activePosition} className="bg-cta" />}
+        {hoverPosition && <SlidingPill position={hoverPosition} className="bg-bg-alt" />}
         {NAV_LINKS.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            ref={(el) => {
-              if (el) linkRefs.current.set(link.href, el);
-            }}
+            data-pill={link.href}
             onMouseEnter={() => setHoveredHref(link.href)}
-            className="relative z-10 inline-flex items-center whitespace-nowrap rounded-full px-[18px] py-1.5 text-sm font-medium text-fg transition-colors duration-[180ms]"
+            className="relative z-10 inline-flex items-center whitespace-nowrap rounded-full px-[18px] py-1.5 text-sm font-medium text-fg transition-[scale] duration-200 motion-safe:active:scale-95"
           >
             {link.label}
           </Link>

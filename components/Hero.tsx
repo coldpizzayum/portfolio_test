@@ -9,7 +9,6 @@ import HeroPhoto from "./HeroPhoto";
 import HeroTagCard, { type HeroTagCardProps } from "./HeroTagCard";
 import HeroDomainWord from "./HeroDomainWord";
 import { workItems } from "@/data/caseStudies";
-import HeroPreviewWord, { type HeroPreviewImage } from "./HeroPreviewWord";
 
 interface FanCard {
   key: string;
@@ -207,16 +206,7 @@ const FAN_CARDS: FanCard[] = [
 // instead), filtered rather than duplicated so copy stays single-sourced.
 const FLAT_CARDS = FAN_CARDS.filter((card) => !card.isPhoto);
 
-// Images that fan out above the underlined headline words on hover (see
-// HeroPreviewWord) — "Designer" gets the former "design" preview,
-// "Builder" the former "code" ones. Last entry is the front card.
-const HEADLINE_PREVIEWS: Record<"designer" | "builder", HeroPreviewImage[]> = {
-  designer: [{ src: "/images/CoolWallet.png", alt: "CoolWallet Pro rebrand" }],
-  builder: [
-    { src: "/images/Web3/Web3 Console.png", alt: "Web3 wallet DeFi dashboard" },
-    { src: "/images/Influencer Marketing/Influencer Matcher.png", alt: "Influencer marketing management tool" },
-  ],
-};
+const HEADLINE_UNDERLINE = "underline decoration-cta-text decoration-[0.07em] underline-offset-[0.12em]";
 
 // Photos that pop out from behind the hero photo frame on hover — reused
 // from OutsideWork's grid. x/y are offsets of each card's center from the
@@ -323,8 +313,8 @@ export default function Hero() {
                 <h1 className="text-h1 tracking-[-0.03em] text-fg">
                   Hi, I&apos;m Yiting
                   <br />
-                  A Product <HeroPreviewWord images={HEADLINE_PREVIEWS.designer}>Designer</HeroPreviewWord> &amp;{" "}
-                  <HeroPreviewWord images={HEADLINE_PREVIEWS.builder}>Builder</HeroPreviewWord>
+                  A Product <span className={HEADLINE_UNDERLINE}>Designer</span> &amp;{" "}
+                  <span className={HEADLINE_UNDERLINE}>Builder</span>
                 </h1>
                 {HERO_TAGS_VISIBLE && HERO_TAGS.map((tag) => <HeroTagCard key={tag.label} {...tag} />)}
               </div>
@@ -345,8 +335,8 @@ export default function Hero() {
                 ))}
                 . Now building{" "}
                 <HeroDomainWord
-                  href="https://inventory-os-demo-tau.vercel.app/p/parts/c13d56e2-4fac-41e5-964a-3f24a8b3e02e"
-                  titles={["Live demo"]}
+                  href="/case-study/dicas"
+                  titles={["Factory Ops Management App"]}
                   images={[{ src: "/images/Dicas/dicas-inventory.png", alt: "" }]}
                   className="font-bold"
                 >

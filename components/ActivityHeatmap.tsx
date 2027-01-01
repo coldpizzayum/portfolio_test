@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import SlidingPill, { usePillPosition } from "./SlidingPill";
 import { cn } from "@/lib/utils";
 
 type Source = "github" | "claude";
@@ -20,11 +22,10 @@ const LEVEL_COLORS: Record<Source, string[]> = {
   claude: ["#ebedf0", "#ffe0d6", "#ffb199", "#ff8a66", "#ff6553"],
 };
 
-/** Demo data window — placeholder activity only appears in this range, until the
- *  real GitHub / Claude Code APIs are wired up. */
-const ACTIVITY_START = Date.UTC(2025, 8, 1);
-/** The date the GitHub data was last copied over by hand. */
-const DEMO_TODAY = Date.UTC(2026, 11, 4);
+/** Window for the Claude Code placeholder activity. GitHub isn't limited by it:
+ *  its days are copied by hand into GITHUB_ACTIVITY (last: Dec 31, 2026). */
+const DEMO_START = Date.UTC(2025, 8, 1);
+const DEMO_END = Date.UTC(2026, 11, 4);
 
 /** Deterministic string hash so demo levels are stable across server/client renders
  *  (using Math.random() here would cause a hydration mismatch). */
@@ -39,80 +40,65 @@ function seededRandom(seed: string): number {
   return ((h >>> 0) % 1000) / 1000;
 }
 
-/** Real contribution levels pulled from github.com/coldpizzayum's public calendar, plus a
- *  handful of hand-picked dates approximating the private-repo activity visible in the
- *  account owner's own (logged-in) contribution graph screenshot, which the public API
- *  can't see. Keyed by "YYYY-MM-DD". */
+/** Contribution levels (0–4) copied from the public calendar at
+ *  github.com/coldpizzayum on Jan 2, 2027, for all of 2025 and 2026. Days
+ *  without activity are left out. Keyed by "YYYY-MM-DD". */
 const GITHUB_ACTIVITY: Record<string, number> = {
-  "2025-09-10": 1,
-  "2025-11-03": 1,
-  "2025-11-16": 4,
-  "2025-12-11": 1,
-  "2025-12-15": 1,
-  "2025-12-17": 1,
-  "2025-12-22": 1,
-  "2026-01-26": 1,
-  "2026-01-27": 1,
-  "2026-01-29": 1,
-  "2026-03-06": 1,
-  "2026-03-09": 1,
-  "2026-03-10": 1,
-  "2026-03-11": 1,
-  "2026-03-12": 1,
+  "2025-11-16": 2,
+  "2025-12-17": 2,
+  "2025-12-22": 3,
+  "2025-12-24": 3,
+  "2025-12-29": 4,
+  "2026-02-02": 1,
+  "2026-02-05": 1,
   "2026-03-13": 1,
-  "2026-03-14": 1,
-  "2026-04-26": 1,
-  "2026-04-27": 1,
-  "2026-04-30": 1,
-  "2026-05-01": 1,
-  "2026-05-06": 1,
-  "2026-05-08": 1,
-  "2026-05-11": 1,
-  "2026-05-12": 1,
-  "2026-05-14": 1,
-  "2026-05-25": 1,
-  "2026-06-11": 1,
-  "2026-06-12": 1,
-  "2026-06-13": 2,
-  "2026-06-22": 1,
-  "2026-06-25": 1,
-  "2026-06-28": 1,
+  "2026-03-16": 1,
+  "2026-03-17": 1,
+  "2026-03-18": 1,
+  "2026-03-19": 1,
+  "2026-03-20": 1,
+  "2026-03-21": 1,
+  "2026-05-03": 1,
+  "2026-05-07": 1,
+  "2026-05-13": 1,
+  "2026-05-15": 1,
+  "2026-05-18": 1,
+  "2026-05-19": 1,
+  "2026-05-21": 1,
+  "2026-06-01": 1,
+  "2026-06-19": 1,
+  "2026-06-20": 3,
   "2026-06-29": 1,
-  "2026-07-03": 1,
-  "2026-07-07": 1,
-  "2026-07-08": 1,
-  "2026-07-11": 1,
+  "2026-07-01": 1,
+  "2026-07-02": 1,
+  "2026-07-05": 1,
+  "2026-07-06": 1,
   "2026-07-14": 1,
-  "2026-07-17": 1,
-  "2026-07-20": 1,
+  "2026-07-18": 1,
   "2026-07-21": 1,
   "2026-07-22": 1,
-  "2026-07-23": 1,
-  "2026-07-24": 1,
-  "2026-07-25": 1,
-  "2026-07-26": 1,
+  "2026-07-27": 1,
+  "2026-07-28": 1,
+  "2026-07-29": 1,
   "2026-07-30": 1,
   "2026-07-31": 1,
-  "2026-08-01": 1,
   "2026-08-02": 1,
-  "2026-08-05": 1,
+  "2026-08-06": 1,
   "2026-08-07": 1,
   "2026-08-08": 1,
   "2026-08-09": 1,
-  "2026-08-11": 1,
   "2026-08-12": 1,
-  "2026-08-13": 1,
   "2026-08-14": 1,
   "2026-08-15": 1,
   "2026-08-16": 1,
-  "2026-08-17": 1,
   "2026-08-18": 1,
+  "2026-08-19": 1,
+  "2026-08-20": 1,
+  "2026-08-21": 1,
+  "2026-08-22": 1,
+  "2026-08-23": 1,
+  "2026-08-24": 1,
   "2026-08-25": 1,
-  "2026-08-26": 1,
-  "2026-08-27": 1,
-  "2026-08-28": 1,
-  "2026-08-29": 1,
-  "2026-08-31": 1,
   "2026-09-01": 1,
   "2026-09-02": 1,
   "2026-09-03": 1,
@@ -120,40 +106,60 @@ const GITHUB_ACTIVITY: Record<string, number> = {
   "2026-09-05": 1,
   "2026-09-07": 1,
   "2026-09-08": 1,
-  "2026-09-18": 1,
-  "2026-09-28": 1,
-  "2026-09-29": 3,
-  "2026-09-30": 1,
-  "2026-10-01": 1,
-  "2026-10-02": 1,
-  "2026-10-03": 1,
-  "2026-10-06": 1,
+  "2026-09-09": 1,
+  "2026-09-11": 1,
+  "2026-09-12": 1,
+  "2026-09-14": 1,
+  "2026-09-15": 1,
+  "2026-09-25": 1,
+  "2026-10-05": 2,
+  "2026-10-06": 4,
   "2026-10-07": 1,
-  "2026-10-08": 1,
-  "2026-10-10": 1,
-  "2026-10-12": 1,
+  "2026-10-08": 2,
   "2026-10-13": 1,
   "2026-10-14": 1,
   "2026-10-15": 1,
-  "2026-10-16": 1,
-  "2026-10-19": 1,
-  "2026-11-03": 1,
-  "2026-11-04": 2,
-  "2026-11-05": 1,
-  "2026-11-06": 1,
-  "2026-11-07": 1,
-  "2026-11-08": 1,
-  "2026-11-09": 4,
+  "2026-10-19": 2,
+  "2026-10-20": 1,
+  "2026-10-21": 2,
+  "2026-10-22": 1,
+  "2026-10-23": 1,
+  "2026-10-26": 1,
+  "2026-11-10": 1,
+  "2026-11-11": 2,
+  "2026-11-12": 1,
+  "2026-11-13": 2,
+  "2026-11-14": 2,
   "2026-11-15": 1,
-  "2026-11-16": 1,
-  "2026-11-18": 1,
-  "2026-11-19": 1,
-  "2026-11-20": 1,
-  "2026-11-21": 1,
-  "2026-11-24": 1,
-  "2026-11-25": 1,
-  "2026-11-26": 2,
-  "2026-11-27": 2,
+  "2026-11-16": 4,
+  "2026-11-22": 1,
+  "2026-11-23": 1,
+  "2026-11-25": 2,
+  "2026-11-26": 1,
+  "2026-11-27": 1,
+  "2026-11-28": 1,
+  "2026-12-01": 1,
+  "2026-12-02": 2,
+  "2026-12-03": 2,
+  "2026-12-04": 3,
+  "2026-12-10": 1,
+  "2026-12-11": 1,
+  "2026-12-13": 1,
+  "2026-12-14": 1,
+  "2026-12-15": 1,
+  "2026-12-16": 1,
+  "2026-12-17": 1,
+  "2026-12-18": 1,
+  "2026-12-19": 1,
+  "2026-12-20": 1,
+  "2026-12-21": 4,
+  "2026-12-22": 3,
+  "2026-12-23": 1,
+  "2026-12-27": 1,
+  "2026-12-28": 1,
+  "2026-12-29": 2,
+  "2026-12-30": 2,
+  "2026-12-31": 1,
 };
 
 /** Total contribution count shown under the grid — manually counted from the
@@ -166,11 +172,11 @@ const CONTRIBUTION_TOTALS: Partial<Record<string, number>> = {};
 /** Activity level (0–4) for a given day. GitHub uses the real data above; Claude Code
  *  still uses seeded demo data since there's no real activity source for it yet. */
 function demoLevel(date: Date, source: Source): number {
-  const t = date.getTime();
-  if (t < ACTIVITY_START || t > DEMO_TODAY) return 0;
   const dateKey = date.toISOString().slice(0, 10);
-
   if (source === "github") return GITHUB_ACTIVITY[dateKey] ?? 0;
+
+  const t = date.getTime();
+  if (t < DEMO_START || t > DEMO_END) return 0;
 
   const r = seededRandom(`${source}-${dateKey}`);
   if (r < 0.32) return 0;
@@ -179,6 +185,9 @@ function demoLevel(date: Date, source: Source): number {
   if (r < 0.93) return 3;
   return 4;
 }
+
+/** 15px cell + 3px gap. */
+const COLUMN_WIDTH = 18;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -231,6 +240,15 @@ function SparkleIcon() {
   );
 }
 
+/** Claude Code is hidden until it has real data: its cells are random demo
+ *  data. Set to true to bring the toggle back. */
+const CLAUDE_SOURCE_VISIBLE = false;
+
+const SOURCES: { key: Source; label: string; Icon: () => ReactNode }[] = [
+  { key: "github", label: "GitHub", Icon: GitHubIcon },
+  { key: "claude", label: "Claude Code", Icon: SparkleIcon },
+];
+
 interface ActivityHeatmapProps {
   /** "solid" (default) is opaque white — needed on a dark backdrop (the
    *  lightbox's scrim) so text/contrast doesn't wash out. "translucent"
@@ -244,6 +262,10 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
   const [source, setSource] = useState<Source>("github");
   const [period, setPeriod] = useState<Period>(2026);
 
+  const toggleRef = useRef<HTMLDivElement>(null);
+  const pillPosition = usePillPosition(toggleRef, source);
+  const reduceMotion = useReducedMotion();
+
   const weeks = useMemo(() => buildWeeks(period), [period]);
   const monthLabels = useMemo(() => monthLabelsForWeeks(weeks), [weeks]);
   const levelColors = LEVEL_COLORS[source];
@@ -256,8 +278,12 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollLeft = el.scrollWidth;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+    // The light-up sweep starts at the first column that's actually visible.
+    el.style.setProperty("--first-col", String(Math.floor(el.scrollLeft / COLUMN_WIDTH)));
   }, [period]);
+  const isInView = useInView(scrollRef, { once: true, amount: 0.5 });
 
   return (
     <div
@@ -282,28 +308,44 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
         {/* hover:text-fg (from text-fg-secondary) on these two toggle
             buttons is its own hover-color group — not the sitewide
             hover:bg-bg-alt group used by NavPills/Button third/etc. */}
-        <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-white p-1">
-          <button
-            type="button"
-            onClick={() => setSource("github")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap transition-colors duration-200 ${
-              source === "github" ? "bg-bg-alt text-fg" : "text-fg-secondary hover:text-fg"
-            }`}
-          >
+        {CLAUDE_SOURCE_VISIBLE ? (
+          <div
+            ref={toggleRef}
+            className="relative inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-white p-1">
+            {pillPosition && <SlidingPill position={pillPosition} className="bg-bg-alt" />}
+            {SOURCES.map(({ key, label, Icon }) => {
+              const isActive = source === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  data-pill={key}
+                  aria-pressed={isActive}
+                  onClick={() => setSource(key)}
+                  className={cn(
+                    "relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap transition-[color,scale] duration-200 motion-safe:active:scale-95",
+                    isActive ? "text-fg" : "text-fg-secondary hover:text-fg"
+                  )}
+                >
+                  {/* The icon gives a little wiggle when its source is picked. */}
+                  <motion.span
+                    initial={false}
+                    animate={isActive ? { rotate: [0, -16, 12, 0], scale: [1, 1.25, 1] } : { rotate: 0, scale: 1 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.5, ease: "easeOut" }}
+                  >
+                    <Icon />
+                  </motion.span>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="inline-flex items-center gap-2 text-sm text-fg">
             <GitHubIcon />
             GitHub
-          </button>
-          <button
-            type="button"
-            onClick={() => setSource("claude")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap transition-colors duration-200 ${
-              source === "claude" ? "bg-bg-alt text-fg" : "text-fg-secondary hover:text-fg"
-            }`}
-          >
-            <SparkleIcon />
-            Claude Code
-          </button>
-        </div>
+          </p>
+        )}
 
         <div className="flex shrink-0 items-center gap-3 text-sm text-fg-secondary">
           <label htmlFor="activity-year" className="tracking-[0.1em]">
@@ -341,11 +383,10 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
         </div>
       </div>
 
-      {/* Cell colors are seeded demo data (Sep 2025–today) — real GitHub / Claude Code
-         activity isn't wired up yet, but the level→color mapping matches GitHub's own.
-         Same grid at every viewport size; on narrow screens it just scrolls
+      {/* GitHub shows hand-copied real activity; Claude Code is still seeded demo
+         data. The level→color mapping matches GitHub's own. Same grid at every viewport size; on narrow screens it just scrolls
          horizontally rather than reflowing into a different layout. */}
-      <div ref={scrollRef} className="scrollbar-hide overflow-x-auto">
+      <div ref={scrollRef} className="scrollbar-hide overflow-x-auto pb-1">
         <div className="flex min-w-max font-source-sans-pro text-xs text-fg-secondary">
           <div className="mr-2 flex shrink-0 flex-col">
             <div className="mb-2 h-[15px]" />
@@ -366,7 +407,11 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
                 </span>
               ))}
             </div>
-            <div className="flex gap-[3px]">
+            {/* Active days light up in a sweep the first time the grid is on screen,
+                and the cursor leaves a glowing trail (.heatmap-* in globals.css);
+                the key replays it when the
+                source or year changes. */}
+            <div key={`${source}-${period}`} data-lit={isInView} className="flex gap-[3px]">
               {weeks.map((week, weekIndex) => (
                 <div key={weekIndex} className="flex flex-col gap-[3px]">
                   {week.map((day, dayIndex) => {
@@ -374,8 +419,16 @@ export default function ActivityHeatmap({ background = "solid" }: ActivityHeatma
                     return (
                       <div
                         key={dayIndex}
-                        className="h-[15px] w-[15px] rounded-[3px]"
-                        style={{ backgroundColor: day.inYear ? levelColors[level] : "transparent" }}
+                        className={cn("h-[15px] w-[15px] rounded-[3px]", day.inYear && "heatmap-cell", level > 0 && "heatmap-active")}
+                        style={
+                          {
+                            backgroundColor: day.inYear ? levelColors[level] : "transparent",
+                            "--empty": levelColors[0],
+                            "--glow": levelColors[2],
+                            "--col": weekIndex,
+                            "--row": dayIndex,
+                          } as CSSProperties
+                        }
                         title={day.inYear ? day.date.toDateString() : undefined}
                       />
                     );

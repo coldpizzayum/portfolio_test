@@ -26,6 +26,8 @@ const CARD_STYLE: Record<string, { border: string; mark: string; tilt: string }>
 
 const TOP_IDS = ["maxine", "bill", "kei", "henry"];
 const BOTTOM_IDS = ["james", "zoe", "vincent"];
+/** Below lg only these four: a founder, a developer, a designer, a marketer. */
+const MOBILE_IDS = ["james", "bill", "kei", "henry"];
 
 const quoteById = new Map(
   testimonials.filter((t): t is QuoteTestimonial => t.type === "quote").map((t) => [t.id, t])
@@ -33,6 +35,7 @@ const quoteById = new Map(
 const pick = (ids: string[]) => ids.map((id) => quoteById.get(id)).filter((t): t is QuoteTestimonial => Boolean(t));
 const topRow = pick(TOP_IDS);
 const bottomRow = pick(BOTTOM_IDS);
+const mobileCards = pick(MOBILE_IDS);
 const portrait = testimonials.find((t): t is PhotoTestimonial => t.type === "photo");
 
 function Card({ testimonial, className }: { testimonial: QuoteTestimonial; className?: string }) {
@@ -94,27 +97,19 @@ export default function TestimonialsSection() {
         </RevealGroup>
       </div>
 
-      {/* Below lg: two upright, horizontally scrolling rows (the previous
-          wall layout) — the overlapping collage needs ~1000px of width.
-          py-3 on each row — `overflow-x-auto` without an explicit
-          overflow-y forces overflow-y to `auto` too (a CSS spec quirk), so
-          a card's hover:scale-[1.03] would clip against the row's box
-          without this vertical breathing room. */}
-      <div className="flex flex-col gap-6 lg:hidden">
-        {[topRow, bottomRow].map((row, rowIndex) => (
-          <RevealGroup
-            key={rowIndex}
-            className="scrollbar-hide flex gap-6 overflow-x-auto px-shell py-3 md:px-shell-lg"
-            stagger={0.08}
+      {/* Below lg: one card per row, zigzagging left and right, each tucked
+          slightly over the one above. The overlap stays smaller than the
+          card's bottom padding, so it never covers text. */}
+      <RevealGroup className="mx-auto flex max-w-md flex-col px-shell lg:hidden" stagger={0.08}>
+        {mobileCards.map((testimonial, i) => (
+          <RevealItem
+            key={testimonial.id}
+            className={`relative ${i > 0 ? "-mt-4" : ""} ${i % 2 === 0 ? "-rotate-2 self-start" : "rotate-2 self-end"}`}
           >
-            {row.map((testimonial) => (
-              <RevealItem key={testimonial.id} className="shrink-0">
-                <Card testimonial={testimonial} />
-              </RevealItem>
-            ))}
-          </RevealGroup>
+            <Card testimonial={testimonial} />
+          </RevealItem>
         ))}
-      </div>
+      </RevealGroup>
     </section>
   );
 }

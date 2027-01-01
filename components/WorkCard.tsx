@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, type CSSProperties, type FocusEvent } from "react";
+import { type CSSProperties, type FocusEvent } from "react";
 import { motion, useTransform, type MotionStyle, type MotionValue } from "framer-motion";
 import Image from "next/image";
-import { caseStudies, type WorkItem } from "@/data/caseStudies";
+import type { WorkItem } from "@/data/caseStudies";
 import Button from "./Button";
 import WorkCardVideo from "./WorkCardVideo";
 import { renderInline } from "./renderInline";
@@ -34,34 +34,10 @@ interface WorkCardProps {
 export default function WorkCard({ item, id, index, count, covered, onHiddenFocus }: WorkCardProps) {
   const href = item.caseStudySlug ? `/case-study/${item.caseStudySlug}` : undefined;
 
-  // Same video as the case study's own Overview card (on request) — looked
-  // up by caseStudySlug rather than duplicated onto WorkItem, so there's
-  // one source of truth for it. Only some case studies have one; cards
-  // without a match just show the static image, no hover behavior added.
-  const overviewVideo = caseStudies.find((cs) => cs.slug === item.caseStudySlug)?.overviewVideo;
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const handleMouseEnter = () => {
-    void videoRef.current?.play();
-  };
-  // Pauses AND rewinds (not just pauses) — next hover should start the
-  // preview from the beginning, like landing on the case study's own
-  // Overview card fresh, not resuming mid-clip from last time.
-  const handleMouseLeave = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.pause();
-    video.currentTime = 0;
-  };
-
   const alt = item.title.replace(/\*\*/g, "");
 
   const imagePanel = (
-    <div
-      onMouseEnter={overviewVideo ? handleMouseEnter : undefined}
-      onMouseLeave={overviewVideo ? handleMouseLeave : undefined}
-      className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-card-photo md:aspect-auto md:rounded-[20px]"
-    >
+    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-card-photo md:aspect-auto md:rounded-[20px]">
       {item.video ? (
         <WorkCardVideo {...item.video} />
       ) : (
@@ -71,21 +47,6 @@ export default function WorkCard({ item, id, index, count, covered, onHiddenFocu
           fill
           sizes="(min-width: 768px) 828px, 150vw"
           className={cn("object-cover", item.imageClassName)}
-        />
-      )}
-      {/* object-contain, not object-cover: the whole recording stays in
-          view (cover cropped its sides off). The video has its own white
-          bg, so its letterbox space hides the static image (on request). */}
-      {overviewVideo && (
-        <video
-          ref={videoRef}
-          src={overviewVideo.src}
-          aria-label={overviewVideo.alt}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className={`absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-white`}
         />
       )}
     </div>

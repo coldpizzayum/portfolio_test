@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Button from "@/components/Button";
 import GlassCard from "@/components/GlassCard";
 import ActivityHeatmap from "@/components/ActivityHeatmap";
 import HeroDomainWord from "@/components/HeroDomainWord";
-
-const GITHUB_URL = "https://github.com/coldpizzayum";
+import PopupLink from "@/components/PopupLink";
+import CaseStudyBlock from "@/components/case-study/CaseStudyBlock";
+import { getCaseStudy } from "@/data/caseStudies";
 
 // Small rounded-square glyph badge set inline in the heading text (on
 // request, referenced from audienceful.com's section headings). Sized in
@@ -29,7 +29,7 @@ function InlineSticker({ src, tilt }: { src: string; tilt: "left" | "right" }) {
 }
 
 /** Headline word with its sticker: same cta-text underline and hover color
- *  as the Hero's HeroPreviewWord, and the sticker tilts a little on hover. */
+ *  as the Hero's headline words, and the sticker tilts a little on hover. */
 function StickerWord({ src, tilt, children }: { src: string; tilt: "left" | "right"; children: string }) {
   return (
     <span className="group whitespace-nowrap">
@@ -40,6 +40,12 @@ function StickerWord({ src, tilt, children }: { src: string; tilt: "left" | "rig
     </span>
   );
 }
+
+/** The "how I built it with AI" toggle at the end of the Dicas case study; the
+ *  popup shows the same blocks, so the copy lives in one place. */
+const builtWithAiBlocks = (getCaseStudy("dicas")?.sections ?? [])
+  .flatMap((section) => section.blocks)
+  .flatMap((block) => (block.type === "toggle" && block.icon === "idea" ? (block.blocks ?? []) : []));
 
 export default function AiProjectsSection() {
   return (
@@ -57,7 +63,7 @@ export default function AiProjectsSection() {
                 AI agents
               </StickerWord>
             </h2>
-            <p className="mb-8 text-body-sm text-fg">
+            <p className="mb-4 text-body-sm text-fg">
               I design and build end-to-end products, creating systems that both humans and AI agents can understand and
               work with.
               <br />
@@ -70,15 +76,13 @@ export default function AiProjectsSection() {
               </HeroDomainWord>{" "}
               at the Berlin AI Builders Hackathon.
             </p>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Button href="/case-study" variant="secondary">
-                AI Projects
-              </Button>
-              <Button href={GITHUB_URL} target="_blank" rel="noreferrer" variant="third">
-                My GitHub
-              </Button>
-            </div>
+            {builtWithAiBlocks.length > 0 && (
+              <PopupLink label="How I built with AI" title="How I built with AI">
+                {builtWithAiBlocks.map((block, index) => (
+                  <CaseStudyBlock key={index} block={block} />
+                ))}
+              </PopupLink>
+            )}
           </div>
 
           {/* The real, live component directly in this slot (not a static
