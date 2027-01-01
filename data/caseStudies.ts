@@ -22,8 +22,6 @@ export interface WorkItem {
 // the same order — reordering one without the other mismatches every pill.
 export const workItems: WorkItem[] = [
   {
-    // No caseStudySlug yet: the case study page isn't written, so the card
-    // shows a "Coming soon" pill instead of "Read case study".
     slug: "dicas-inventory",
     title: "Dicas: building an AI-powered operations system, solo",
     description:
@@ -31,6 +29,7 @@ export const workItems: WorkItem[] = [
     tags: ["B2B", "AI", "Product Builder", "TypeScript", "Python"],
     image: "/images/Dicas/dicas-inventory.png",
     badge: "AI | Development",
+    caseStudySlug: "dicas",
   },
   {
     slug: "web3-wallet-defi-dashboard",
@@ -78,7 +77,12 @@ export type CaseStudyBlock =
    *  benshih.design's case-study "customer interviews" cards, rebuilt on
    *  this site's own tokens (rounded-2xl/p-card-compact/text-h4, not Ben's
    *  raw rounded-[12px]/bg-white/60/text-xl). */
-  | { type: "cardList"; items: { title: string; description: string }[] }
+  | {
+      type: "cardList";
+      items: { title: string; description: string; icon?: CardIcon }[];
+      /** Two cards side by side from md up (stacked on mobile). Default is one column. */
+      columns?: 2;
+    }
   /** Collapsed-by-default disclosure — a heading-style summary line that expands
    *  to a bullet list on click. Reuses the accordion pattern already established
    *  in JourneyTimeline (chevron icon, framer-motion height animation). `id` is
@@ -93,6 +97,8 @@ export type CaseStudyBlock =
       blocks?: CaseStudyBlock[];
       /** Drops the leading "i" icon from the summary row. */
       hideIcon?: boolean;
+      /** Swap the leading "i" icon for a lightbulb (dicas' build toggle). */
+      icon?: "idea";
       id?: string;
     }
   /** Click a label row to open a large lightbox (heading + body + a stack of
@@ -204,12 +210,23 @@ export interface CaseStudyMeta {
   tools: string;
 }
 
+/** Icons a cardList card can show above its title (lucide-react, mapped in
+ *  CaseStudyBlock). Add a name here and in that map to offer a new one. */
+export type CardIcon = "inventory" | "document";
+
 export interface ImpactStat {
   label: string;
   /** One sentence, supports `**bold**` for the embedded number/stat. Optional —
    *  omit when every stat shares the same context, and set that shared context
    *  once via `CaseStudy.impactStatsNote` instead of repeating it per card. */
   text?: string;
+  /** Small trend arrow at the top of the card (text-cta-text). */
+  trend?: "down" | "up";
+  /** Small line above the number, naming what the number measures. */
+  eyebrow?: string;
+  /** Before → after number: `from` and `to` large, `joiner` small between
+   *  them. When set it replaces `label` visually (label stays the key). */
+  delta?: { from: string; joiner: string; to: string };
 }
 
 export interface CaseStudy {
@@ -239,11 +256,6 @@ export interface CaseStudy {
    *  card, which itself only exists then). `note`, if set, shows as a
    *  cursor-following label while the video is hovered (see CursorNote). */
   overviewVideo?: { src: string; alt: string; note?: string };
-  /** Hero image opens the scroll-driven iPad walkthrough
-   *  (/inventory-os/embed.html) in a fullscreen panel on click, with an
-   *  "Interactive demo" badge and a hover note (HeroWalkthroughLightbox).
-   *  Dicas only. */
-  heroWalkthrough?: boolean;
   /** A live, embeddable web app — makes the hero image clickable (hover
    *  shows a cursor-following "Try the live demo" label, click opens the app
    *  in a phone-sized lightbox; see LiveDemoHero). */
@@ -269,15 +281,13 @@ export const caseStudies: CaseStudy[] = [
     // Draft (not published): copy and images from the Notion "Dicas Case
     // Study" page. Previews at localhost:3000/case-study/dicas only.
     slug: "dicas",
-    draft: true,
-    heroWalkthrough: true,
-    title: "Operation System for a metal factory",
+    title: "Operations Management System 0-1",
     year: "2026",
-    subtitle: "Designed and built an inventory system for a metal manufacturer.",
+    subtitle: "Built an Inventory & Operations System for a metal manufacturer.",
     metaDescription:
       "Designed and built an AI-powered inventory system for a metal manufacturer, solo from user research to launch. Stock discrepancies dropped from 100+ to under 10 per month.",
     tags: ["B2B", "AI", "Product Builder", "Manufacturing"],
-    heroImage: "/images/Dicas/dicas-demo.png",
+    heroImage: "/images/Dicas/dicas-hero-ipad.png",
     meta: {
       role: "Solo, from user research and design to development and launch.",
       team: [{ initials: "YH", label: "Me (Product Builder)" }],
@@ -287,7 +297,13 @@ export const caseStudies: CaseStudy[] = [
     impactStats: [
       {
         label: "100+ → under 10",
-        text: "Monthly stock discrepancies, **within 3 months**.",
+        eyebrow: "Monthly stock discrepancies",
+        delta: { from: "100+", joiner: "→ under", to: "10" },
+        text: "**within 3 months**.",
+      },
+      {
+        label: "Paper & Excel → documented live system",
+        text: "Moved from paper and Excel to a live system **used by the factory**, with the full production route of a pen product documented, **readable by whoever takes over**.",
       },
     ],
     sections: [
@@ -296,21 +312,29 @@ export const caseStudies: CaseStudy[] = [
         navLabel: "Problems",
         heading: "Problems",
         blocks: [
-          { type: "heading", level: 3, text: "Know-how that only lives in people's heads" },
           {
             type: "paragraph",
-            text: "A small manufacturer is passing its know-how down to the next generation. But most processes only live in the heads of owners and senior workers.",
+            text: "Inventory records were inconsistent, and operational knowledge was scattered across spreadsheets and individual employees.",
           },
           {
             type: "paragraph",
-            text: "My goal was not only to optimize the process, but to digitize it and document it in a structured way.",
+            text: "Through digitization and structured documentation, we aimed to reduce stock discrepancies and make inventory processes easier to understand, follow, and hand over.",
           },
-          { type: "heading", level: 3, text: "Two goals" },
+          { type: "heading", level: 3, text: "Two Measurable Goals" },
           {
-            type: "bulletList",
+            type: "cardList",
+            columns: 2,
             items: [
-              "Book stock matches the physical stocktake.",
-              "Whoever takes over can understand the process.",
+              {
+                title: "Inventory Accuracy",
+                icon: "inventory",
+                description: "Reduce discrepancies between recorded stock and physical stocktake to **fewer than 50 units**.",
+              },
+              {
+                title: "Process Documentation",
+                icon: "document",
+                description: "Enable a new team member to follow the documented manufacturing process independently.",
+              },
             ],
           },
           {
@@ -342,15 +366,15 @@ export const caseStudies: CaseStudy[] = [
         navLabel: "Research",
         heading: "Research",
         blocks: [
-          { type: "heading", level: 3, text: "Managers have limited digital literacy" },
+          { type: "heading", level: 3, text: "Digital Adoption Challenges" },
           {
             type: "paragraph",
-            text: "and when work gets busy they sometimes enter the wrong data.",
+            text: "Managers have varying levels of digital literacy and are accustomed to familiar workflows. Unfamiliar tools can make them hesitant to adopt new systems, especially when they fear making mistakes or don't know how to undo them.",
           },
-          { type: "heading", level: 3, text: "Different people, one stock" },
+          { type: "heading", level: 3, text: "Interdependent Tasks, Minimal Disruption" },
           {
             type: "paragraph",
-            text: "The assembler and the parts manager are different people, so assembly deductions must be visible to both, without distracting either from their main task.",
+            text: "The assembler and parts manager rely on the same inventory data but have different responsibilities. Stock changes need to stay synchronized without distracting either person from their primary tasks.",
           },
           {
             type: "image",
@@ -373,22 +397,31 @@ export const caseStudies: CaseStudy[] = [
             alt: "Dragging a batch of parts from raw stock to the next production stage on the tablet",
             autoPlay: true,
           },
-          { type: "heading", level: 3, text: "AI checks on data input" },
+          { type: "heading", level: 3, text: "AI-Assisted Data Validation" },
+          {
+            type: "paragraph",
+            text: "AI helps identify potentially incorrect numbers during data entry and flags unusual values before they affect inventory records.",
+          },
           {
             type: "videoFile",
             src: "/videos/ai-bot-check.mp4",
             alt: "The AI Bot flags entries with the wrong date and suggests a fix",
             autoPlay: true,
           },
+          { type: "heading", level: 3, text: "Traceable Edit History" },
           {
             type: "paragraph",
-            text: "**AI Bot:** every change keeps an edit history, so users can always go back to check or undo an edit. The bot suggests, people decide, so they can trust it without handing over control.",
+            text: "Every change made with AI assistance is recorded, including the reason behind it, so users can review previous edits, understand why changes were made, and undo them whenever needed.",
           },
           {
             type: "videoFile",
             src: "/videos/ai-bot-history.mp4",
             alt: "The AI Bot's change history: each edit can be checked in the ledger or undone",
             autoPlay: true,
+          },
+          {
+            type: "paragraph",
+            text: "**AI suggests, people decide.** Users stay in control while benefiting from AI assistance.",
           },
         ],
       },
@@ -427,11 +460,22 @@ export const caseStudies: CaseStudy[] = [
           {
             type: "toggle",
             summary: "Curious how I built it with AI? Tap to read",
-            hideIcon: true,
+            icon: "idea",
             blocks: [
               {
                 type: "paragraph",
-                text: "I built a design system for AI agents to read, published on Storybook and Chromatic. It tells them which component to use when, which keeps the product cohesive and consistent.",
+                text: "I took Dicas from first plan to live product on my own, with AI in every step: planning with Claude, designing in Figma, building on Supabase and Vercel, testing with Playwright and Python, and iterating on what I saw in Clarity.",
+              },
+              {
+                type: "image",
+                src: "/images/Dicas/dicas-tech-stack.png",
+                alt: "Tech stack by step: Plan (Claude, Lenny's Newsletter), Design (Figma, Claude, Storybook, Chromatic), Build (Supabase, Vercel), Test (Playwright, Python), Iterate (Clarity)",
+                width: 2444,
+                height: 1160,
+              },
+              {
+                type: "paragraph",
+                text: "To keep the AI-built UI consistent, I built a design system for AI agents to read, published on Storybook and Chromatic. It tells them which component to use when, which keeps the product cohesive and consistent.",
               },
               {
                 type: "image",
@@ -446,6 +490,12 @@ export const caseStudies: CaseStudy[] = [
                 alt: "Dicas design system components, including the AI Bot and its edit history",
                 width: 2400,
                 height: 1500,
+              },
+              {
+                type: "paragraph",
+                text: "Building something similar, or curious how it works?",
+                href: "https://www.linkedin.com/in/yiting1995/",
+                linkText: "Let's talk on LinkedIn",
               },
             ],
           },

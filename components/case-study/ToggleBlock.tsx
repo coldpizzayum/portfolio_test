@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { renderInline } from "../renderInline";
+import { Lightbulb } from "lucide-react";
 import { InfoIcon } from "./InfoTip";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -43,6 +44,7 @@ export default function ToggleBlock({
   text,
   children,
   showIcon = true,
+  icon,
 }: {
   /** Makes this a jump target — set when the block is also listed as a
    *  sub-item in the side TOC (CaseStudySideNav), so the TOC link can scroll
@@ -59,6 +61,8 @@ export default function ToggleBlock({
   /** Set false to drop the leading "i" icon from the summary row (asked for
    *  on dicas' "How I built the product" toggle). */
   showIcon?: boolean;
+  /** "idea" shows a lightbulb in place of the "i" icon. */
+  icon?: "idea";
 }) {
   const [open, setOpen] = useState(false);
   const hasChildren = Array.isArray(children) ? children.length > 0 : Boolean(children);
@@ -87,7 +91,12 @@ export default function ToggleBlock({
         className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left"
       >
         <span className="flex items-center gap-2">
-          {showIcon && <InfoIcon />}
+          {showIcon &&
+            (icon === "idea" ? (
+              <Lightbulb aria-hidden="true" className="h-4 w-4 shrink-0 text-fg" strokeWidth={1.8} />
+            ) : (
+              <InfoIcon />
+            ))}
           <span className="text-body-sm text-fg">{summary}</span>
         </span>
         <ChevronDownIcon open={open} />
